@@ -1,0 +1,2747 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<title>오늘의 국어·수학</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="오늘의 국어·수학">
+<meta name="application-name" content="오늘의 국어·수학">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
+<style>
+  /* ---------- 통합 껍데기 ---------- */
+  .apphead{padding-top:calc(20px + env(safe-area-inset-top))}
+  .apphead-top{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+  .app-kicker{font-size:10.5px;letter-spacing:.14em;color:var(--ink-3);white-space:nowrap}
+  .app-date{font-size:10.5px;letter-spacing:.04em;color:var(--ink-3);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .app-title{
+    font-family:Hahmlet, Georgia, "Times New Roman", serif;
+    font-weight:700;font-size:21px;line-height:1.32;letter-spacing:-.014em;
+    margin:9px 0 0;color:var(--ink);
+  }
+  .tabs{display:grid;grid-template-columns:1fr 1fr;margin-top:15px;border-bottom:1px solid var(--hair-2)}
+  .tab{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:7px;
+    min-height:50px;padding:0 4px;background:none;border:0;border-radius:0;
+    font-size:13.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink-3);cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+  }
+  .tab:active{color:var(--ink-2)}
+  .tab.is-on{color:var(--ink)}
+  .tab.is-on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+  .tab .tb-em{font-size:14px;line-height:1;letter-spacing:0}
+  .tab:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+  #pane-kr,#pane-math{display:block}
+
+  .kr-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-top:22px}
+  .kr-head .week{padding:12px 0 0}
+  .kr-head .mastrule{margin-top:16px}
+
+  /* 수학 풀이 화면은 껍데기를 걷어내고 한 화면을 다 쓴다 */
+  body.drill .apphead{display:none}
+  body.drill .app{padding:0;max-width:none}
+  body.drill #scr-sprint{padding-top:env(safe-area-inset-top)}
+
+  :root{
+    --bg:#FAFAFA;
+    --surface:#FFFFFF;
+    --ink:#18181B;
+    --ink-2:#52525B;
+    --ink-3:#71717A;
+    --hair:#E4E4E7;
+    --hair-2:#D4D4D8;
+    --accent:#2E6F4E;
+    --accent-wash:rgba(46,111,78,.07);
+    --on-accent:#FCFCFA;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111214;
+      --surface:#17181B;
+      --ink:#ECECEF;
+      --ink-2:#A8A8B0;
+      --ink-3:#8B8B94;
+      --hair:#26272B;
+      --hair-2:#35363B;
+      --accent:#70C29C;
+      --accent-wash:rgba(112,194,156,.12);
+      --on-accent:#0D1A13;
+    }
+  }
+
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit}
+  .app{
+    max-width:544px;
+    margin:0 auto;
+    padding:0 22px calc(72px + env(safe-area-inset-bottom));
+  }
+
+  /* ---------- masthead ---------- */
+  .kr-head{padding-top:8px}
+  .mast-top{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+  .kicker{font-size:10.5px;letter-spacing:.16em;color:var(--ink-3);white-space:nowrap}
+  .streak{display:inline-flex;align-items:baseline;gap:4px;font-size:11.5px;letter-spacing:.02em;color:var(--ink-3);white-space:nowrap}
+  .streak b{font-weight:600;color:var(--accent)}
+  .mast-title{
+    font-family:Hahmlet, Georgia, "Times New Roman", serif;
+    font-weight:700;font-size:22px;line-height:1.3;letter-spacing:-.012em;
+    margin:10px 0 0;color:var(--ink);
+  }
+  .mastrule{height:1px;background:var(--ink);margin-top:20px;opacity:.9}
+  .week{display:flex;padding:13px 0 0}
+  .wd{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1}
+  .wd-l{font-size:10px;letter-spacing:.08em;color:var(--ink-3)}
+  .wd-d{width:4px;height:4px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--hair-2);background:transparent}
+  .wd.is-on .wd-d{background:var(--accent);box-shadow:none}
+  .wd.is-today .wd-l{color:var(--ink);font-weight:600}
+
+  /* ---------- article (no card: the page is the page) ---------- */
+  .article{margin-top:34px}
+  .meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:10.5px;letter-spacing:.1em;color:var(--ink-3)}
+  .meta .issue{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .sep{width:1px;height:9px;background:var(--hair-2);flex:none}
+  .read-mark{display:inline-flex;align-items:center;gap:4px;color:var(--accent);letter-spacing:.06em;font-weight:600}
+
+  .p-title{
+    font-family:Hahmlet, Georgia, serif;
+    font-size:25px;font-weight:700;line-height:1.38;letter-spacing:-.015em;
+    margin:14px 0 0;color:var(--ink);
+  }
+  .deck{
+    font-family:Hahmlet, Georgia, serif;
+    margin:9px 0 0;font-size:14px;line-height:1.65;letter-spacing:.005em;color:var(--ink-3);
+  }
+  .rule{height:1px;background:var(--hair);margin-top:26px}
+
+  .passage{
+    margin-top:26px;
+    font-family:Hahmlet, Georgia, serif;
+    font-size:17px;line-height:1.95;letter-spacing:-.002em;
+    color:var(--ink);
+    word-break:keep-all;
+    overflow-wrap:break-word;
+  }
+  .passage p{margin:0}
+  .passage p + p{margin-top:.7em;text-indent:1em}
+  .passage .v{
+    display:inline;font:inherit;color:inherit;border:0;margin:0;padding:0;
+    background:none;
+    -webkit-appearance:none;appearance:none;
+    cursor:pointer;text-align:left;
+  }
+  .passage .v-t{
+    text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--accent);
+    text-decoration-thickness:1px;text-underline-offset:4px;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+  .passage .v:active{background:var(--accent-wash)}
+  .passage .v-r{font-size:.78em;color:var(--ink-3);font-weight:400;letter-spacing:0}
+
+  .endmark{width:4px;height:4px;background:var(--ink-3);margin-top:22px}
+  .vocab-hint{display:flex;align-items:center;gap:7px;margin-top:20px;font-size:11px;letter-spacing:.03em;color:var(--ink-3)}
+  .hint-sample{flex:none;width:13px;border-bottom:1px dotted var(--accent);height:9px}
+
+  /* ---------- section headings ---------- */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px solid var(--hair-2)}
+  .sec-title{margin:0;font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--ink)}
+  .sec-sub{margin:0;font-size:10.5px;letter-spacing:.04em;color:var(--ink-3)}
+
+  /* ---------- questions ---------- */
+  .qs{margin-top:56px}
+  .q{padding:24px 0 26px;border-bottom:1px solid var(--hair)}
+  .q:last-child{border-bottom:0;padding-bottom:0}
+  .q-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .q-no{font-family:Hahmlet, Georgia, serif;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .q-type{font-size:10.5px;letter-spacing:.06em;color:var(--ink-3)}
+  .q-text{margin:0 0 6px;font-size:16px;font-weight:600;line-height:1.6;letter-spacing:-.005em;color:var(--ink);word-break:keep-all}
+  .opts{display:flex;flex-direction:column;margin-top:8px;border-bottom:1px solid var(--hair)}
+  .opt{
+    display:flex;align-items:flex-start;gap:12px;width:100%;min-height:48px;
+    text-align:left;font-size:15px;line-height:1.55;letter-spacing:-.003em;color:var(--ink);
+    background:none;border:0;border-top:1px solid var(--hair);border-radius:0;
+    padding:13px 2px;cursor:pointer;
+    transition:color .15s, background .15s;
+    -webkit-appearance:none;appearance:none;
+  }
+  .opt .mark{flex:none;width:16px;font-size:13px;line-height:1.55;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .opt .ot{flex:1;min-width:0;word-break:keep-all}
+  .opt .opt-ico{flex:none;display:inline-flex;align-items:center;padding-left:8px;color:inherit}
+  .opt:active{background:var(--accent-wash)}
+  .opt.is-answer{color:var(--accent)}
+  .opt.is-answer .mark{color:var(--accent);font-weight:700}
+  .opt.is-wrong{color:var(--ink-3)}
+  .opt.is-wrong .mark{color:var(--ink-3);font-weight:700}
+  .opt:disabled{cursor:default}
+  .opt:disabled:active{background:none}
+
+  .why{margin-top:20px;animation:whyin .2s ease}
+  @keyframes whyin{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
+  .why-t{display:block;font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--ink-3)}
+  .why.good .why-t{color:var(--accent)}
+  .why-p{margin:8px 0 0;font-size:14px;line-height:1.72;color:var(--ink-2);word-break:keep-all}
+  .why-a{margin:9px 0 0;font-size:14px;line-height:1.6;font-weight:600;color:var(--ink);word-break:keep-all}
+
+  /* ---------- summary ---------- */
+  .sum{margin-top:56px}
+  .sum-box{margin-top:4px}
+  .sum-in{
+    display:block;width:100%;min-height:92px;resize:none;
+    padding:16px 0 13px;border:0;border-bottom:1px solid var(--hair-2);border-radius:0;background:none;
+    font-family:Pretendard, sans-serif;font-size:15px;line-height:1.8;letter-spacing:-.003em;color:var(--ink);outline:none;
+    -webkit-appearance:none;appearance:none;
+  }
+  .sum-in::placeholder{color:var(--ink-3)}
+  .sum-in:focus{border-bottom-color:var(--accent)}
+  .sum-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+  .sum-count{font-size:10.5px;letter-spacing:.06em;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .sum-btn{
+    background:none;border:1px solid var(--hair-2);border-radius:2px;
+    min-height:44px;padding:10px 16px;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--ink);cursor:pointer;
+    transition:border-color .15s, color .15s;
+  }
+  .sum-btn:active{border-color:var(--accent);color:var(--accent)}
+  .sum-fb{margin:12px 0 0;font-size:12.5px;line-height:1.65;color:var(--ink-3)}
+  .sum-fb:empty{display:none}
+  .model-btn{
+    margin-top:20px;background:none;border:0;padding:10px 0;min-height:44px;
+    font-size:12.5px;letter-spacing:.02em;color:var(--ink-3);cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--hair-2);
+  }
+  .model-btn:active{color:var(--ink)}
+  .model-txt{margin:4px 0 0;padding-top:14px;border-top:1px solid var(--hair);font-family:Hahmlet, Georgia, serif;font-size:14.5px;line-height:1.85;color:var(--ink-2);word-break:keep-all}
+
+  /* ---------- completion ---------- */
+  .done{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;
+    margin:48px 0 0;padding:16px 18px;
+    border:1px solid var(--accent);border-radius:2px;background:var(--accent);color:var(--on-accent);
+    font-size:14.5px;font-weight:600;letter-spacing:.02em;cursor:pointer;
+    transition:opacity .15s;
+    -webkit-appearance:none;appearance:none;
+  }
+  .done:active{opacity:.86}
+  .done.is-done{background:none;border-color:var(--hair-2);color:var(--accent);cursor:default}
+  .done.is-done:active{opacity:1}
+
+  .back{display:inline-flex;align-items:center;gap:8px;margin-top:24px;padding:10px 0;min-height:44px;background:none;border:0;color:var(--ink-3);font-size:12.5px;letter-spacing:.02em;cursor:pointer}
+  .back:active{color:var(--ink)}
+
+  /* ---------- archive ---------- */
+  .archive{margin-top:64px;border-top:1px solid var(--hair-2)}
+  .arch-head{display:flex;align-items:center;gap:10px;width:100%;padding:18px 0;min-height:56px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .arch-title{font-size:11.5px;font-weight:600;letter-spacing:.12em;color:var(--ink)}
+  .arch-title b{margin-left:6px;font-size:10.5px;font-weight:500;letter-spacing:.06em;color:var(--ink-3)}
+  .arch-progress{margin-left:auto;font-size:10.5px;letter-spacing:.06em;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .chev{display:inline-flex;color:var(--ink-3);transition:transform .2s ease}
+  .arch-head.open .chev{transform:rotate(180deg)}
+  .arch-bar{height:1px;background:var(--hair)}
+  .arch-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease}
+  .arch-body{margin-top:2px}
+  .row{
+    display:flex;align-items:center;gap:14px;width:100%;min-height:56px;
+    padding:15px 0;background:none;border:0;border-bottom:1px solid var(--hair);border-radius:0;
+    color:inherit;font:inherit;text-align:left;cursor:pointer;
+  }
+  .row:last-child{border-bottom:0}
+  .row:active{background:var(--accent-wash)}
+  .row-no{flex:none;width:18px;font-family:Hahmlet, Georgia, serif;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ink-3);font-variant-numeric:tabular-nums}
+  .row.is-read .row-no{color:var(--accent)}
+  .row-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+  .row-title{
+    font-family:Hahmlet, Georgia, serif;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .row.is-read .row-title{color:var(--ink-2)}
+  .row-meta{font-size:10.5px;letter-spacing:.04em;color:var(--ink-3)}
+  .row-end{flex:none;display:flex;align-items:center;gap:8px;color:var(--ink-3)}
+  .row-check{display:inline-flex;align-items:center;color:var(--accent)}
+  .row-go{display:inline-flex;align-items:center;opacity:.8}
+  .row-today{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--accent)}
+
+  .colophon{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:56px;padding-top:18px;border-top:1px solid var(--hair);font-size:10.5px;letter-spacing:.06em;color:var(--ink-3)}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:90;
+    transform:translate(-50%,10px);opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--bg);
+    font-size:12.5px;font-weight:500;letter-spacing:.02em;
+    padding:11px 16px;border-radius:3px;white-space:nowrap;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- vocab sheet ---------- */
+  #sheetWrap{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end}
+  .sheet-bg{position:absolute;inset:0;background:rgba(9,9,11,.4);opacity:0;transition:opacity .2s ease}
+  #sheetWrap.on .sheet-bg{opacity:1}
+  .sheet{
+    position:relative;width:100%;max-width:544px;margin:0 auto;
+    background:var(--surface);border-top:1px solid var(--hair-2);
+    border-radius:14px 14px 0 0;
+    padding:18px 22px calc(44px + env(safe-area-inset-bottom));
+    transform:translateY(14px);transition:transform .22s ease;
+    box-shadow:0 -18px 44px -32px rgba(0,0,0,.55);
+  }
+  #sheetWrap.on .sheet{transform:translateY(0)}
+  .sheet-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
+  .sheet-kicker{font-size:10.5px;letter-spacing:.1em;color:var(--ink-3)}
+  .sheet-x{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px -12px -6px 0;background:none;border:0;color:var(--ink-3);cursor:pointer}
+  .sheet-x:active{color:var(--ink)}
+  .sheet-word{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+  .sw-h{font-family:Hahmlet, Georgia, serif;font-size:31px;font-weight:700;letter-spacing:.01em;color:var(--ink);line-height:1.2}
+  .sw-k{font-size:14px;font-weight:500;color:var(--ink-3)}
+  .sheet-hj{display:flex;flex-wrap:wrap;gap:7px 20px;margin-top:12px}
+  .hj{display:flex;align-items:baseline}
+  .hj-c{font-family:Hahmlet, Georgia, serif;font-size:16px;font-weight:700;color:var(--accent)}
+  .hj-r{margin-left:5px;font-style:normal;font-size:11px;letter-spacing:.02em;color:var(--ink-3)}
+  .sheet-mean{margin:18px 0 0;font-family:Hahmlet, Georgia, serif;font-size:15px;line-height:1.85;color:var(--ink);word-break:keep-all}
+  .sheet-in{margin:18px 0 0;padding-top:15px;border-top:1px solid var(--hair);font-family:Hahmlet, Georgia, serif;font-size:13.5px;line-height:1.8;color:var(--ink-2);word-break:keep-all}
+  .si-k{display:block;margin-bottom:4px;font-family:Pretendard, sans-serif;font-size:10px;font-weight:600;letter-spacing:.14em;color:var(--ink-3)}
+
+  .opt:focus-visible,.v:focus-visible,.done:focus-visible,.sum-btn:focus-visible,.sum-in:focus-visible,
+  .arch-head:focus-visible,.row:focus-visible,.back:focus-visible,.sheet-x:focus-visible,.model-btn:focus-visible{
+    outline:1px solid var(--accent);outline-offset:3px
+  }
+
+  @media (min-width:700px){
+    .app{max-width:584px;padding:0 22px calc(80px + env(safe-area-inset-bottom))}
+    .kr-head{padding-top:10px}
+    .mast-title{font-size:24px}
+    .p-title{font-size:28px}
+    .passage{font-size:18.5px;line-height:1.98}
+    .sheet{max-width:584px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+
+  /* ---------- 수학 5분이 쓰는 이름을 통합 토큰에 연결 ---------- */
+  :root{
+    --line:var(--hair);
+    --line-2:var(--hair-2);
+    --fill:#F4F4F5;
+    --accent-ink:var(--on-accent);
+    --ok:#0E7A56;
+    --no:#B4443C;
+    --key-h:58px;
+    --sans:Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --fill:#1B1C20; --ok:#69C79F; --no:#E49A93; }
+  }
+
+  @media (max-height:700px){ :root{ --key-h:52px; } }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  [hidden]{display:none !important;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100vh;
+  }
+  button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;}
+  .tap{touch-action:manipulation; -webkit-user-select:none; user-select:none;}
+
+
+  /* ---------- home ---------- */
+  #scr-home{padding:0 0 calc(30px + env(safe-area-inset-bottom));}
+
+  .hero{padding:32px 0 26px;}
+  .hero-label{font-size:11.5px; font-weight:600; letter-spacing:.08em; color:var(--ink-3);}
+  .hero-row{display:flex; align-items:baseline; gap:7px; margin-top:2px;}
+  .hero-num{
+    font-size:64px; line-height:1; font-weight:600; letter-spacing:-.05em;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum";
+  }
+  .hero-unit{font-size:17px; font-weight:500; color:var(--ink-2);}
+  .hero-sub{margin:10px 0 0; font-size:13px; color:var(--ink-2);}
+
+  .stats{
+    display:grid; grid-template-columns:repeat(3,1fr);
+    padding:16px 0;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .stat{min-width:0;}
+  .stat + .stat{border-left:1px solid var(--line); padding-left:16px;}
+  .stat .lb{display:block; font-size:11px; font-weight:500; color:var(--ink-3);}
+  .stat .vl{
+    display:block; margin-top:4px;
+    font-size:21px; font-weight:600; letter-spacing:-.035em; line-height:1.15;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum";
+  }
+  .stat .vl.dim{color:var(--ink-3); font-weight:500;}
+  .stat .sb{display:block; margin-top:3px; font-size:11px; color:var(--ink-3); font-family:var(--mono); min-height:15px;}
+
+  .pick{padding:24px 0 0;}
+  .sec-label{display:block; font-size:11.5px; font-weight:600; letter-spacing:.08em; color:var(--ink-3);}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;}
+  .chip{
+    min-height:44px; padding:0 16px; border-radius:3px;
+    border:1px solid var(--line); background:transparent;
+    font-size:14px; font-weight:500; color:var(--ink-2);
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:background .14s, color .14s, border-color .14s;
+  }
+  .chip:active{background:var(--fill);}
+  .chip.on{
+    background:var(--accent); border-color:var(--accent); color:var(--accent-ink);
+    font-weight:600;
+  }
+
+  .seg{
+    display:grid; grid-template-columns:1fr 1fr; margin-top:16px;
+    border:1px solid var(--line); border-radius:3px; overflow:hidden;
+  }
+  .seg-btn{
+    min-height:46px; font-size:14px; font-weight:500; color:var(--ink-2);
+    display:flex; align-items:center; justify-content:center; gap:5px;
+    transition:background .14s, color .14s;
+  }
+  .seg-btn + .seg-btn{border-left:1px solid var(--line);}
+  .seg-btn.on{background:var(--ink); color:var(--bg); font-weight:600;}
+
+  .cta{
+    width:100%; min-height:60px; margin-top:16px; border-radius:3px;
+    background:var(--accent); color:var(--accent-ink);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    transition:transform .1s ease, opacity .15s;
+  }
+  .cta:active{transform:scale(.99); opacity:.94;}
+  .cta-main{font-size:17px; font-weight:600; letter-spacing:-.01em;}
+  .cta-sub{font-size:12px; font-weight:400; opacity:.78;}
+
+  .sect{padding:20px 0; border-top:1px solid var(--line);}
+  .mrow{
+    display:flex; align-items:center; gap:14px; width:100%;
+    min-height:44px; text-align:left;
+  }
+  .mrow > span:first-child{display:block; min-width:0;}
+  .mrow-t{display:block; font-size:15px; font-weight:600; letter-spacing:-.01em;}
+  .mrow-s{display:block; font-size:12.5px; color:var(--ink-3); margin-top:3px; line-height:1.45; word-break:keep-all;}
+  .mrow-side{
+    margin-left:auto; flex:0 0 auto; display:flex; align-items:center; gap:7px;
+    font-size:13px; font-weight:600; color:var(--accent);
+  }
+  .mrow-num{
+    font-family:var(--mono); font-size:15px; font-weight:500; color:var(--ink-3);
+    font-variant-numeric:tabular-nums;
+  }
+  .mrow-num.has{color:var(--ink);}
+  .mrow:disabled .mrow-side{color:var(--ink-3); font-weight:500;}
+  .mchev{width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; opacity:.75;}
+  .nb{display:inline-block; white-space:nowrap;}
+
+  .week-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px;}
+  .week-note{font-size:11px; color:var(--ink-3); font-family:var(--mono);}
+  .week-row{display:flex; margin-top:16px;}
+  .mwd{flex:1; display:flex; flex-direction:column; align-items:center; gap:11px;}
+  .mwd span{font-size:11px; font-weight:500; color:var(--ink-3);}
+  .mwd i{width:7px; height:7px; border-radius:50%; background:var(--line-2); display:block;}
+  .mwd.future i{background:var(--line);}
+  .mwd.done i{background:var(--ink);}
+  .mwd.today span{color:var(--ink); font-weight:700;}
+  .mwd.today i{background:var(--accent);}
+
+  .rec-list{list-style:none; margin:14px 0 0; padding:0;}
+  .rec{display:flex; align-items:baseline; gap:10px; padding:11px 0; font-size:13px;}
+  .rec + .rec{border-top:1px solid var(--line);}
+  .rec-when{flex:0 0 auto; width:64px; font-family:var(--mono); font-size:11.5px; color:var(--ink-3);}
+  .rec-name{flex:1; min-width:0; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .rec-name em{font-style:normal; color:var(--ink-3); font-weight:400;}
+  .rec-score{flex:0 0 auto; font-family:var(--mono); font-size:12.5px; color:var(--ink-2); font-variant-numeric:tabular-nums;}
+  .rec-score b{color:var(--ink); font-weight:600;}
+  .rec-time{flex:0 0 auto; width:42px; text-align:right; font-family:var(--mono); font-size:11.5px; color:var(--ink-3); font-variant-numeric:tabular-nums;}
+  .rec-empty{padding:14px 0 0; font-size:12.5px; color:var(--ink-3);}
+  .foot-note{margin:18px 0 0; font-size:11.5px; line-height:1.65; color:var(--ink-3); word-break:keep-all;}
+
+  /* ---------- sprint ---------- */
+  #scr-sprint{
+    display:flex; flex-direction:column;
+    max-width:520px; margin:0 auto; width:100%;
+    min-height:100dvh;
+    padding:0 20px;
+  }
+  #scr-sprint[hidden]{display:none !important;}
+  .prog{height:2px; margin:0 -20px; background:var(--line); flex:0 0 auto;}
+  .prog i{display:block; height:100%; width:0; background:var(--accent); transition:width .25s linear;}
+  .sp-top{display:flex; align-items:center; gap:8px; height:54px; flex:0 0 auto;}
+  .icon-btn{
+    width:44px; height:44px; margin-left:-11px;
+    display:flex; align-items:center; justify-content:center; color:var(--ink-2);
+  }
+  .icon-btn:active{opacity:.6;}
+  .timer{
+    margin:0 auto;
+    font-family:var(--mono); font-size:16px; font-weight:500; letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums; color:var(--ink-2);
+    transition:color .2s;
+  }
+  .timer.warn{color:var(--no);}
+  .timer.paused{color:var(--ink-3);}
+  .count{
+    min-width:48px; text-align:right;
+    font-family:var(--mono); font-size:12.5px; color:var(--ink-3); font-variant-numeric:tabular-nums;
+  }
+  .count b{color:var(--ink); font-weight:500;}
+
+  .sprint-grid{display:flex; flex-direction:column; flex:1 1 auto; min-height:0;}
+  .sprint-main{display:flex; flex-direction:column; flex:1 1 auto; min-height:0; gap:6px;}
+
+  .q-card{
+    flex:1 1 auto; min-height:168px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:8px 0 4px;
+  }
+  .q-tag{
+    font-size:11px; font-weight:600; letter-spacing:.08em; color:var(--ink-3);
+  }
+  .mq-text{
+    margin-top:18px;
+    font-family:var(--mono); font-size:clamp(30px,9.4vw,42px); line-height:1.3;
+    font-weight:500; letter-spacing:-.02em;
+    text-align:center; word-break:keep-all;
+    animation:qin .22s ease-out;
+  }
+  @keyframes qin{from{opacity:0; transform:translateY(5px);} to{opacity:1; transform:none;}}
+  .mq-text sup{font-size:.6em; font-weight:500; vertical-align:.45em;}
+  .mq-text.long{font-size:clamp(26px,7.7vw,34px); line-height:1.36;}
+  .mq-text.xlong{font-size:clamp(23px,6.8vw,30px); line-height:1.42;}
+  .mq-text .v{
+    font-family:"Bodoni Moda", Georgia, "Times New Roman", serif;
+    font-style:italic; font-weight:500; font-size:1.05em;
+  }
+  .fr{
+    display:inline-flex; flex-direction:column; align-items:center;
+    vertical-align:middle; line-height:1.06; margin:0 .16em; font-size:.8em;
+    font-family:var(--mono); letter-spacing:-.03em;
+  }
+  .fr .a{padding:0 .16em .06em; border-bottom:1.6px solid currentColor;}
+  .fr .b{padding:.04em .16em 0;}
+
+  .ans-row{display:flex; align-items:flex-end; justify-content:center; gap:7px; margin-top:26px;}
+  .ans-box{
+    min-width:132px; min-height:58px;
+    display:flex; align-items:center; justify-content:center;
+    padding:0 8px 3px;
+    border-bottom:2px solid var(--ink);
+    font-family:var(--mono); font-size:33px; font-weight:500; letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+    transition:border-color .16s;
+  }
+  .ans-box.empty{border-bottom-color:var(--line-2);}
+  .ans-box.shake{animation:shake .28s;}
+  @keyframes shake{0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);}}
+  .ans-ph{font-family:var(--sans); font-size:13px; font-weight:500; color:var(--ink-3); letter-spacing:0;}
+  .ans-unit{font-family:var(--mono); font-size:19px; font-weight:500; color:var(--ink-2); padding-bottom:10px;}
+
+  .pad-zone{flex:0 0 auto; margin:0 -20px; padding-bottom:env(safe-area-inset-bottom); background:var(--bg);}
+  .pad{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border-top:1px solid var(--line);
+  }
+  .key{
+    height:var(--key-h); border-radius:0;
+    background:var(--bg);
+    font-family:var(--mono); font-size:23px; font-weight:400;
+    display:flex; align-items:center; justify-content:center;
+    touch-action:manipulation; -webkit-user-select:none; user-select:none;
+    transition:background .1s;
+  }
+  .key:active{background:var(--fill);}
+  .key-ok{
+    background:var(--accent); color:var(--accent-ink);
+    font-family:var(--sans); font-size:16px; font-weight:600;
+  }
+  .key-ok:active{background:var(--accent); opacity:.9;}
+  .key svg{display:block;}
+
+  /* feedback */
+  .fb{flex:0 0 auto; padding-bottom:14px; animation:qin .18s ease-out;}
+  .fb-head{display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; letter-spacing:-.01em;}
+  .fb.ok .fb-head{color:var(--ok);}
+  .fb.no .fb-head{color:var(--no);}
+  .fb-head .ans{margin-left:auto; font-family:var(--mono); font-size:15px; font-weight:500; color:var(--ink); font-variant-numeric:tabular-nums;}
+  .fb-head .ans em{font-style:normal; font-family:var(--sans); font-size:11px; font-weight:600; color:var(--ink-3); margin-right:6px;}
+  .pen{width:17px; height:17px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round;}
+  .pen path{stroke-dasharray:34; stroke-dashoffset:34; animation:draw .34s ease-out forwards;}
+  .pen path:nth-child(2){animation-delay:.1s;}
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  .steps{margin:10px 0 0; padding:12px 0 0; border-top:1px solid var(--line); list-style:none; counter-reset:s;}
+  .steps li{
+    position:relative; padding-left:22px; margin:0; font-size:13px; line-height:1.7;
+    color:var(--ink-2); word-break:keep-all; counter-increment:s;
+  }
+  .steps li + li{margin-top:2px;}
+  .steps li::before{
+    content:counter(s); position:absolute; left:0; top:1px;
+    font-family:var(--mono); font-size:11px; color:var(--ink-3);
+  }
+  .fb-note{margin:8px 0 0; font-size:12.5px; font-weight:500; color:var(--ok);}
+  #scr-sprint.is-fb .q-card{flex:0 0 auto; min-height:0; padding-top:14px;}
+  .next{
+    flex:0 0 auto; width:100%; min-height:54px; margin-top:auto; border-radius:3px;
+    background:var(--ink); color:var(--bg);
+    font-size:16px; font-weight:600; letter-spacing:-.01em;
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity .15s;
+  }
+  .next:active{opacity:.85;}
+
+  /* ---------- quit sheet ---------- */
+  .qs-mask{
+    position:fixed; inset:0; z-index:20;
+    background:rgba(17,24,39,.45);
+    display:flex; align-items:flex-end; justify-content:center;
+    animation:fade .16s ease-out;
+  }
+  @keyframes fade{from{opacity:0;} to{opacity:1;}}
+  .qs{
+    width:100%; max-width:520px;
+    background:var(--bg); border-radius:12px 12px 0 0;
+    padding:22px 20px calc(20px + env(safe-area-inset-bottom));
+    animation:up .2s ease-out;
+  }
+  @keyframes up{from{transform:translateY(18px); opacity:.5;} to{transform:none; opacity:1;}}
+  .qs h3{margin:0 0 6px; font-size:17px; font-weight:600; letter-spacing:-.01em;}
+  .qs p{margin:0 0 18px; font-size:13px; color:var(--ink-2); line-height:1.6; word-break:keep-all;}
+  .qs-btn{
+    width:100%; min-height:52px; border-radius:3px; margin-top:8px;
+    font-size:15px; font-weight:600;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .qs-btn.primary{background:var(--ink); color:var(--bg);}
+  .qs-btn.ghost{background:var(--fill); color:var(--ink-2);}
+
+  /* ---------- result ---------- */
+  #scr-result{padding:26px 0 calc(30px + env(safe-area-inset-bottom));}
+  .res-kicker{margin:0; font-size:11.5px; font-weight:600; letter-spacing:.08em; color:var(--ink-3);}
+  .res-score{display:flex; align-items:baseline; gap:6px; margin-top:10px;}
+  .res-score b{
+    font-size:66px; line-height:1; font-weight:600; letter-spacing:-.05em;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum";
+  }
+  .res-score .of{font-size:20px; font-weight:500; color:var(--ink-3); letter-spacing:-.02em; font-variant-numeric:tabular-nums;}
+  .res-grid{
+    display:grid; grid-template-columns:repeat(3,1fr);
+    margin-top:30px; padding-top:16px; border-top:1px solid var(--line);
+  }
+  .rg{min-width:0;}
+  .rg + .rg{border-left:1px solid var(--line); padding-left:16px;}
+  .rg span{display:block; font-size:11px; font-weight:500; color:var(--ink-3);}
+  .rg b{
+    display:block; margin-top:4px; font-size:19px; font-weight:600; letter-spacing:-.035em;
+    font-variant-numeric:tabular-nums;
+  }
+  .res-note{margin:26px 0 0; font-size:16px; font-weight:500; letter-spacing:-.01em; word-break:keep-all;}
+  .res-miss{margin:6px 0 0; font-size:13px; color:var(--ink-3); line-height:1.55; word-break:keep-all;}
+  .res-acts{display:flex; flex-direction:column; gap:8px; margin-top:28px;}
+  .res-acts .cta{margin-top:0;}
+  .ghost{
+    width:100%; min-height:52px; border-radius:3px;
+    border:1px solid var(--line); background:transparent;
+    font-size:15px; font-weight:500; color:var(--ink-2);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ghost:active{background:var(--fill);}
+
+  /* ---------- wide ---------- */
+  @media (min-width:760px){
+    #scr-home{max-width:520px; margin:0 auto;}
+    #scr-result{max-width:520px; margin:0 auto;}
+    #scr-sprint{max-width:760px; min-height:100dvh; padding-bottom:40px;}
+    .sprint-grid{display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:40px; align-items:center; min-height:0; flex:1 1 auto;}
+    .sprint-main{min-height:0;}
+    .q-card{min-height:0; flex:0 1 auto;}
+    #scr-sprint.is-fb .q-card{padding-top:0;}
+    .pad-zone{margin:0; padding-bottom:0; border:1px solid var(--line); border-radius:4px; overflow:hidden;}
+    .pad{border-top:0;}
+    .key{height:60px;}
+    .next{max-width:100%;}
+    .rec-when{width:80px;}
+  }
+
+</style>
+</head>
+<body>
+<div class="app" id="shell">
+  <header class="apphead">
+    <div class="apphead-top">
+      <span class="app-kicker">매일 조금씩 · 문해력과 연산</span>
+      <span class="app-date" id="shell-date"></span>
+    </div>
+    <h1 class="app-title">오늘의 국어·수학</h1>
+    <div class="tabs" role="tablist" aria-label="오늘의 학습">
+      <button class="tab is-on" type="button" role="tab" id="tab-kr" data-tab="kr" aria-selected="true" aria-controls="pane-kr"><span class="tb-em" aria-hidden="true">📰</span>국어 1지문</button>
+      <button class="tab" type="button" role="tab" id="tab-math" data-tab="math" aria-selected="false" aria-controls="pane-math"><span class="tb-em" aria-hidden="true">🧮</span>수학 5분</button>
+    </div>
+  </header>
+
+  <main id="app-main">
+  <div id="pane-kr" role="tabpanel" aria-labelledby="tab-kr">
+    <div class="kr-head">
+      <div class="kr-top">
+        <span class="sec-label">이번 주</span>
+        <span class="streak" id="streak"></span>
+      </div>
+      <div class="week" id="week"></div>
+      <div class="mastrule"></div>
+    </div>
+
+    <div id="view"></div>
+
+    <section class="archive">
+      <button class="arch-head" id="archToggle" type="button" aria-expanded="false" aria-controls="archBody">
+        <span class="arch-title">지난 지문<b id="archCount"></b></span>
+        <span class="arch-progress" id="archProgress"></span>
+        <span class="chev" id="archChev"></span>
+      </button>
+      <div class="arch-bar"><i id="archBar"></i></div>
+      <div class="arch-body" id="archBody" hidden></div>
+    </section>
+
+    <footer class="colophon">
+      <span>매일 한 편, 3분이면 충분해요</span>
+      <span id="footDate"></span>
+    </footer>
+  </div>
+
+<div id="pane-math" role="tabpanel" aria-labelledby="tab-math" hidden>
+<div class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <div id="scr-home">
+    <section class="hero">
+      <span class="hero-label" id="hero-label">연속 학습</span>
+      <div class="hero-row">
+        <span class="hero-num" id="hero-num">0</span>
+        <span class="hero-unit" id="hero-unit">일</span>
+      </div>
+      <p class="hero-sub" id="hero-sub"></p>
+    </section>
+
+    <section class="stats" aria-label="오늘 기록">
+      <div class="stat">
+        <span class="lb">오늘</span>
+        <span class="vl dim" id="st-sets">—</span>
+        <span class="sb" id="st-sets-sub"></span>
+      </div>
+      <div class="stat">
+        <span class="lb">정확도</span>
+        <span class="vl dim" id="st-acc">—</span>
+        <span class="sb" id="st-acc-sub"></span>
+      </div>
+      <div class="stat">
+        <span class="lb">10문제 최고</span>
+        <span class="vl dim" id="st-best">—</span>
+        <span class="sb" id="st-best-sub"></span>
+      </div>
+    </section>
+
+    <section class="pick">
+      <span class="sec-label">주제</span>
+      <div class="chips" id="topic-chips"></div>
+      <div class="seg" id="fmt-seg" role="group" aria-label="연산 형식">
+        <button class="seg-btn on tap" data-fmt="ten" aria-pressed="true">10문제</button>
+        <button class="seg-btn tap" data-fmt="five" aria-pressed="false">5분</button>
+      </div>
+      <button class="cta tap" id="start-btn">
+        <span class="cta-main">시작하기</span>
+        <span class="cta-sub" id="start-sub">전체 혼합 · 10문제</span>
+      </button>
+    </section>
+
+    <section class="sect">
+      <button class="mrow tap" id="wn-go" disabled>
+        <span>
+          <span class="mrow-t">오답 노트</span>
+          <span class="mrow-s" id="wn-sub">틀린 문제가 생기면 여기에 모여요.</span>
+        </span>
+        <span class="mrow-side">
+          <span class="mrow-num" id="wn-num">0</span>
+          <svg class="mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </span>
+      </button>
+    </section>
+
+    <section class="sect">
+      <div class="week-head">
+        <span class="sec-label">이번 주</span>
+        <span class="week-note" id="week-note"></span>
+      </div>
+      <div class="week-row" id="week-row"></div>
+    </section>
+
+    <section class="sect">
+      <div class="week-head">
+        <span class="sec-label">최근 기록</span>
+        <span class="week-note" id="rec-count"></span>
+      </div>
+      <ul class="rec-list" id="rec-list"></ul>
+    </section>
+
+    <p class="foot-note">
+      맞히면 바로 다음 문제로, 틀리면 풀이를 보여 줘요. 같은 유형은 오답 노트에 쌓여 다시 풀 수 있어요.
+    </p>
+  </div>
+
+  <!-- ============ SPRINT ============ -->
+  <div id="scr-sprint" hidden>
+    <div class="prog"><i id="bar-fill"></i></div>
+    <div class="sp-top">
+      <button class="icon-btn tap" id="quit-btn" aria-label="그만두기">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="timer" id="timer"><span id="timer-text">00:00</span></div>
+      <div class="count" id="count"></div>
+    </div>
+
+    <div class="sprint-grid">
+      <div class="sprint-main">
+        <section class="q-card">
+          <div class="q-tag" id="q-tag"></div>
+          <div class="mq-text" id="q-text"></div>
+          <div class="ans-row">
+            <div class="ans-box empty" id="ans-box">
+              <span id="ans-ph" class="ans-ph">답</span>
+              <span id="ans-text" hidden></span>
+            </div>
+            <span class="ans-unit" id="ans-unit"></span>
+          </div>
+        </section>
+
+        <div class="fb" id="fb" hidden aria-live="polite"></div>
+        <button class="next tap" id="next-btn" hidden>다음 문제</button>
+      </div>
+
+      <div class="sprint-side">
+        <div class="pad-zone">
+          <div class="pad" id="pad">
+            <button class="key tap" data-k="7">7</button>
+            <button class="key tap" data-k="8">8</button>
+            <button class="key tap" data-k="9">9</button>
+            <button class="key tap" data-k="4">4</button>
+            <button class="key tap" data-k="5">5</button>
+            <button class="key tap" data-k="6">6</button>
+            <button class="key tap" data-k="1">1</button>
+            <button class="key tap" data-k="2">2</button>
+            <button class="key tap" data-k="3">3</button>
+            <button class="key tap" data-k="-">−</button>
+            <button class="key tap" data-k="0">0</button>
+            <button class="key tap" data-k=".">.</button>
+            <button class="key tap" data-k="/">/</button>
+            <button class="key tap" data-k="back" aria-label="지우기">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9L3 12z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>
+            </button>
+            <button class="key tap key-ok" data-k="ok">확인</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="scr-result" hidden>
+    <p class="res-kicker" id="res-kicker">오늘의 연산 완료</p>
+    <div class="res-score">
+      <b id="res-ok">0</b>
+      <span class="of" id="res-of">/ 10</span>
+    </div>
+    <div class="res-grid">
+      <div class="rg"><span>정확도</span><b id="res-acc">—</b></div>
+      <div class="rg"><span>걸린 시간</span><b id="res-time">—</b></div>
+      <div class="rg"><span>문제당</span><b id="res-per">—</b></div>
+    </div>
+    <p class="res-note" id="res-note"></p>
+    <p class="res-miss" id="res-miss"></p>
+    <div class="res-acts">
+      <button class="cta tap" id="res-retry">
+        <span class="cta-main" id="res-retry-label">오답만 다시 풀기</span>
+        <span class="cta-sub" id="res-retry-sub"></span>
+      </button>
+      <button class="ghost tap" id="res-again">같은 조건으로 한 번 더</button>
+      <button class="ghost tap" id="res-home">홈으로</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+  </main>
+</div>
+
+<div class="qs-mask" id="quit-sheet" hidden>
+  <div class="qs" role="dialog" aria-modal="true" aria-labelledby="quit-title">
+    <h3 id="quit-title">그만둘까요?</h3>
+    <p>이번 세트는 기록에 남지 않아요. 이미 틀린 문제는 오답 노트에 저장돼 있어요.</p>
+    <button class="qs-btn primary tap" id="quit-continue">계속 풀기</button>
+    <button class="qs-btn ghost tap" id="quit-confirm">그만두기</button>
+  </div>
+</div>
+
+
+
+<div id="toast" aria-live="polite"></div>
+
+<div id="sheetWrap" hidden>
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="어휘 뜻"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PASSAGES = [{"id": "p3", "no": 1, "cat": "사회", "title": "초록불은 왜 그렇게 짧을까", "deck": "평균은 누구의 걸음일까", "text": "횡단보도 앞에서 초록불이 깜빡이면 우리는 뛴다. 그런데 그 시간은 왜 이렇게 짧을까. 보행 신호의 시간은 대개 성인이 1초에 1미터쯤 걷는다는 [[0]]을 기준으로 계산된다. 문제는 그 평균이 모든 사람을 담지 못한다는 것이다. 초등학생은 다리가 짧고, 어르신은 쉬어 가며 걷고, 휠체어를 탄 사람은 경사로를 돌아야 한다. 같은 20미터도 이들에게는 다른 거리다. 신호가 짧으면 사람들은 뛰고, 뛰다 넘어지면 크게 다친다. 어린이와 노인이 횡단보도에서 다치는 일이 신호가 바뀌는 순간에 자주 생기는 것도 그래서다.\n어떤 도시는 이 계산을 바꾸었다. 가장 느리게 걷는 사람의 속도로 신호를 맞춘 것이다. 차는 조금 더 기다려야 했지만, 신호가 바뀌기 전에 뛰어야 했던 사람은 사라졌다. [[1]]은 한가운데를 재는 자가 아니다. 누구를 먼저 생각할 것인지 정하는 [[2]]이다.", "vocab": [{"display": "平均(평균)", "w": "평균", "hanja": [["平", "평평할 평"], ["均", "고를 균"]], "mean": "여러 값을 고르게 나눈 가운데 값. 다수의 걸음은 빠르지만, 그 값이 모든 사람의 걸음은 아니에요.", "intext": "보행 신호의 시간은 대개 성인이 1초에 1미터쯤 걷는다는 平均을 기준으로 계산된다."}, {"display": "基準(기준)", "w": "기준", "hanja": [["基", "터 기"], ["準", "법 준"]], "mean": "판단하거나 재는 바탕이 되는 값. 무엇을 기준으로 삼느냐가 결과를 바꿔요.", "intext": "基準은 한가운데를 재는 자가 아니다."}, {"display": "選擇(선택)", "w": "선택", "hanja": [["選", "가릴 선"], ["擇", "가릴 택"]], "mean": "여럿 가운데 하나를 골라 정하는 일.", "intext": "누구를 먼저 생각할 것인지 정하는 選擇이다."}], "qs": [{"type": "주제", "q": "이 글에서 말하고자 하는 바로 가장 알맞은 것은?", "opts": ["보행 신호 시간을 무조건 길게 만들어야 한다.", "기준을 정할 때는 가장 느린 사람까지 생각해야 한다.", "차보다 사람이 먼저 지나가야 한다.", "어린이는 혼자 길을 건너지 않아야 한다."], "a": 1, "why": "평균에 맞춘 신호가 누군가에게는 벽이 된다는 점, 그리고 그 기준을 바꾼 도시의 예를 통해 말하고 있어요."}, {"type": "세부 확인", "q": "글의 내용과 맞는 것은?", "opts": ["보행 신호는 대개 가장 느린 사람의 속도로 계산된다.", "어떤 도시는 가장 느린 사람의 속도로 신호를 맞추었다.", "그 도시에서 차는 더 빨라졌다.", "휠체어를 탄 사람은 경사로를 피해 다닌다."], "a": 1, "why": "그 도시는 '가장 느리게 걷는 사람의 속도'로 신호를 맞추었고, 차는 조금 더 기다려야 했어요."}, {"type": "추론", "q": "'기준은 한가운데를 재는 자가 아니다'의 뜻으로 알맞은 것은?", "opts": ["기준은 평균을 정확히 재는 일이다.", "기준은 다수의 편의를 위한 계산일 뿐이다.", "기준은 셈이 아니라 누구를 먼저 배려할지 정하는 결정이다.", "기준은 시간이 지나면 저절로 바뀐다."], "a": 2, "why": "'재는 자'와 '정하는 선택'을 맞세운 문장이에요. 기준은 숫자가 아니라 배려의 순서라는 뜻이에요."}], "model": "보행 신호의 기준을 정하는 일은 느린 사람까지 생각하는 결정이다.", "chars": 436, "kchars": 300, "mins": 3}, {"id": "p1", "no": 2, "cat": "과학", "title": "사라진 별, 사라진 밤", "deck": "도시의 불빛이 지운 것", "text": "밤이 되면 도시는 별을 지운다. 가로등과 간판, 빌딩의 유리창이 뿜어낸 빛은 하늘로 올라가 [[0]] 속 먼지와 물방울에 부딪혀 흩어진다. 그러면 별빛보다 밝은 안갯빛 막이 하늘을 덮는다. 사람들은 이렇게 빛 때문에 생기는 피해를 [[1]]라고 부른다. 서울 한복판에서 맨눈으로 셀 수 있는 별은 손에 꼽을 정도이고, 은하수는 이제 깊은 산속에서도 찾기 어렵다.\n빛이 가두는 것은 별만이 아니다. 밤의 밝기는 우리 몸이 잠을 준비하도록 맞춰 둔 신호를 흐리고, 불빛에 끌려온 곤충을 잡아먹게 하며, 철새가 도시 위에서 길을 잃게 만든다. 그래서 몇몇 도시는 가로등 빛이 아래로만 떨어지도록 [[2]]을 바꾸었다. 어둠은 아직 밝히지 못한 자리가 아니라, 원래부터 밤의 일부였던 것이다.", "vocab": [{"display": "大氣(대기)", "w": "대기", "hanja": [["大", "큰 대"], ["氣", "기운 기"]], "mean": "지구를 둘러싼 공기. 땅에서 하늘 높이까지 이어진 공기의 층이에요.", "intext": "빛은 하늘로 올라가 대기 속 먼지와 물방울에 부딪혀 흩어진다."}, {"display": "光害(광해)", "w": "광해", "hanja": [["光", "빛 광"], ["害", "해로울 해"]], "mean": "빛이 지나쳐서 생기는 피해. 밤하늘이 사라지고 생물의 생활 리듬이 흔들리는 일을 말해요.", "intext": "사람들은 이렇게 빛 때문에 생기는 피해를 光害라고 부른다."}, {"display": "規則(규칙)", "w": "규칙", "hanja": [["規", "법 규"], ["則", "법칙 칙"]], "mean": "여러 사람이 함께 따르기로 정한 약속이나 법.", "intext": "몇몇 도시는 가로등 빛이 아래로만 떨어지도록 규칙을 바꾸었다."}], "qs": [{"type": "주제", "q": "이 글의 중심 생각으로 가장 알맞은 것은?", "opts": ["도시의 불빛은 별과 생물의 밤을 함께 빼앗는다.", "서울에서는 계절마다 다른 별자리를 볼 수 있다.", "철새는 도시의 불빛을 이용해 길을 찾는다.", "가로등은 밝을수록 시민의 안전에 좋다."], "a": 0, "why": "글은 도시의 빛이 별을 가리고 생물의 생활까지 흔드는 광해(光害)의 문제를 다뤄요."}, {"type": "세부 확인", "q": "글의 내용과 일치하지 않는 것은?", "opts": ["하늘로 올라간 빛이 먼지와 물방울에 부딪혀 흩어진다.", "서울에서 맨눈으로 셀 수 있는 별은 매우 적다.", "은하수는 깊은 산속에서도 찾기 어려워졌다.", "모든 도시가 가로등을 더 밝히는 쪽으로 규칙을 바꾸었다."], "a": 3, "why": "글에서는 '몇몇 도시'가 오히려 빛이 아래로만 떨어지게 규칙을 바꾸었다고 했어요."}, {"type": "추론", "q": "마지막 문장 '어둠은 … 원래부터 밤의 일부였던 것이다'의 뜻으로 알맞은 것은?", "opts": ["밤에는 어떤 전등도 켜서는 안 된다.", "어둠은 없애야 할 낭비가 아니라 밤의 자연스러운 모습이다.", "별을 보려면 도시를 떠나야만 한다.", "밤은 낮보다 길고 중요하다."], "a": 1, "why": "'밝히지 못한 자리'가 아니라 '원래 있던 것'이라고 했으니, 어둠을 밤의 본래 모습으로 보자는 뜻이에요."}], "model": "도시의 불빛이 별과 생물의 밤을 빼앗으므로, 어둠을 밤의 일부로 돌려주어야 한다.", "chars": 385, "kchars": 266, "mins": 3}, {"id": "e1", "no": 3, "cat": "경제", "title": "공짜는 없다", "deck": "기회비용 · 고르는 순간 놓치는 것", "text": "토요일 오후, 한 친구는 영화를 보자고 하고 다른 친구는 축구를 하자고 한다. 둘 다 하고 싶지만 내 몸은 하나다. 우리는 하루에도 몇 번씩 이런 [[0]]을 한다. 무엇을 고르든 고르지 않은 쪽은 포기해야 한다. 경제학은 이때 포기한 것의 값을 '[[1]]비용'이라고 부른다. 영화를 보면 축구의 즐거움을, 축구를 하면 영화의 재미를 놓치는 셈이다. 그래서 영화 표가 1만 2천 원이라도 영화를 보는 값은 표값만이 아니다. 표값에 포기한 축구의 시간까지 더한 값이다. 세상에 공짜가 없다는 말도 여기서 나왔다. 무언가를 얻는 순간 우리는 다른 무언가를 놓친다.\n그렇다면 좋은 선택은 무엇일까. 더 비싼 것을 고르는 일이 아니라, 내가 놓치는 것까지 [[2]]해 보고 고르는 일이다. 값을 아는 사람은 고른 뒤에 덜 아쉬워한다.", "vocab": [{"display": "選擇(선택)", "w": "선택", "hanja": [["選", "가릴 선"], ["擇", "가릴 택"]], "mean": "여럿 가운데 하나를 골라 정하는 일. 고르는 순간 고르지 않은 쪽은 놓이게 돼요.", "intext": "우리는 하루에도 몇 번씩 이런 선택을 한다."}, {"display": "機會(기회)", "w": "기회", "hanja": [["機", "틀 기"], ["會", "모일 회"]], "mean": "'기회비용'은 무엇을 고르느라 포기한 것의 값이에요. 기회는 무엇을 할 수 있는 때라는 뜻이에요.", "intext": "경제학은 이때 포기한 것의 값을 '기회비용'이라고 부른다."}, {"display": "比較(비교)", "w": "비교", "hanja": [["比", "견줄 비"], ["較", "견줄 교"]], "mean": "둘 이상을 나란히 놓고 견주어 보는 일.", "intext": "내가 놓치는 것까지 비교해 보고 고르는 일이다."}], "qs": [{"type": "주제", "q": "'기회비용'의 뜻으로 가장 알맞은 것은?", "opts": ["무엇인가를 사는 데 실제로 낸 돈", "무엇을 고르느라 포기한 것의 값", "친구와 함께 보내는 시간", "값이 가장 비싼 물건"], "a": 1, "why": "글에서 '포기한 것의 값'이라고 풀어 말해요. 영화를 고르면 축구의 즐거움이 기회비용이 돼요."}, {"type": "세부 확인", "q": "글의 내용과 맞지 않는 것은?", "opts": ["영화를 보는 값은 표값만이 아니다.", "축구를 하면 영화의 재미를 놓친다.", "세상에 공짜가 없다는 말은 여기서 나왔다.", "좋은 선택은 늘 더 비싼 것을 고르는 것이다."], "a": 3, "why": "글에서는 '더 비싼 것을 고르는 일이 아니라'라고 했어요."}, {"type": "추론", "q": "'값을 아는 사람은 고른 뒤에 덜 아쉬워한다'의 까닭으로 알맞은 것은?", "opts": ["값이 싼 것만 고르기 때문이다.", "놓치는 것까지 미리 헤아려 보고 골랐기 때문이다.", "고르지 않고 기다리기만 하기 때문이다.", "아쉬움을 잊는 법을 배웠기 때문이다."], "a": 1, "why": "포기하는 것까지 알고 고르면, 결과를 미리 받아들인 셈이 되어 아쉬움이 줄어요."}], "model": "무엇을 고르든 포기하는 것이 생기므로, 놓칠 것까지 생각하며 고르는 것이 좋은 선택이다.", "chars": 409, "kchars": 275, "mins": 3}, {"id": "b1", "no": 4, "cat": "성경", "title": "내 이웃은 누구인가", "deck": "누가복음 10장 · 선한 사마리아 사람", "text": "한 율법교사가 예수님께 물었다. '내 이웃이 누구입니까?' 예수님은 이야기로 답하셨다. 한 사람이 예루살렘에서 여리고로 가다가 강도를 만났다. 매를 맞아 길에 쓰러졌는데, 제사장과 레위인은 그를 보고도 길 반대편으로 지나갔다. 그런데 사마리아 사람 하나는 그를 보고 [[0]]를 느꼈다. 그는 상처에 기름과 포도주를 붓고 자기 짐승에 태워 여관으로 데려가 돌보았다. 이튿날 그는 돈을 내어 주며 이 사람을 돌봐 달라고 부탁했다. 예수님은 물으셨다. '세 사람 가운데 누가 강도 만난 사람의 이웃이냐?' 율법교사가 답했다. '그에게 자비를 베푼 사람입니다.' 예수님이 말씀하셨다. '너도 가서 그렇게 하여라.'\n도움은 마음에서 시작되지만 마음만으로 끝나지 않는다. 아픈 사람 곁으로 걸어가는 [[1]]이 있어야 이웃이 된다. 사랑은 오늘 내 앞의 아픈 사람을 향한 작은 [[2]]으로 증명된다.", "vocab": [{"display": "慈悲(자비)", "w": "자비", "hanja": [["慈", "사랑할 자"], ["悲", "슬플 비"]], "mean": "남의 아픔을 함께 슬퍼하며 도와주려는 마음.", "intext": "그런데 사마리아 사람 하나는 그를 보고 자비를 느꼈다."}, {"display": "犧牲(희생)", "w": "희생", "hanja": [["犧", "희생 희"], ["牲", "희생 생"]], "mean": "자기의 편함이나 이익을 내놓고 남을 돕는 일.", "intext": "아픈 사람 곁으로 걸어가는 희생이 있어야 이웃이 된다."}, {"display": "實踐(실천)", "w": "실천", "hanja": [["實", "열매 실"], ["踐", "밟을 천"]], "mean": "마음속으로 생각한 것을 실제 행동으로 옮기는 일.", "intext": "사랑은 오늘 내 앞의 아픈 사람을 향한 작은 실천으로 증명된다."}], "qs": [{"type": "주제", "q": "이 비유에서 예수님이 말씀하신 '이웃'에 가장 가까운 사람은?", "opts": ["나와 가까운 집에 사는 사람", "쓰러진 사람을 보고도 지나간 사람", "아픈 사람 곁으로 가서 돌본 사람", "강도에게서 도망친 사람"], "a": 2, "why": "예수님은 자비를 베푼 사마리아 사람을 보여 주시고 '너도 가서 그렇게 하여라' 하셨어요."}, {"type": "세부 확인", "q": "이야기의 내용과 맞지 않는 것은?", "opts": ["제사장과 레위인은 쓰러진 사람을 보고 지나갔다.", "사마리아 사람은 상처에 기름과 포도주를 부었다.", "사마리아 사람은 여관 주인에게 돈을 주며 돌봐 달라고 했다.", "사마리아 사람은 강도에게서 빼앗긴 물건을 되찾아 주었다."], "a": 3, "why": "이야기에는 물건을 되찾아 주었다는 말이 없어요. 그는 상처를 돌보고 여관에 맡겼어요."}, {"type": "추론", "q": "'너도 가서 그렇게 하여라'의 뜻으로 알맞은 것은?", "opts": ["여리고로 가는 길을 조심하라는 뜻이다.", "말로만 사랑하지 말고 행동으로 이웃을 사랑하라는 뜻이다.", "사마리아 사람만 이웃이라는 뜻이다.", "제사장의 행동을 본받으라는 뜻이다."], "a": 1, "why": "예수님은 본보기를 보여 주신 뒤 같은 행동을 하라고 하셨어요. 사랑을 행동으로 옮기라는 뜻이에요."}], "model": "이웃은 멀리 있는 사람이 아니라, 지금 내 앞의 아픈 사람 곁으로 가서 자비를 실천하는 사람이다.", "chars": 445, "kchars": 306, "mins": 3}, {"id": "p10", "no": 5, "cat": "사회", "title": "문턱을 없앤 건축", "deck": "누구를 위한 경사로일까", "text": "건물에 들어가려면 계단을 오르고 문턱을 넘어야 한다. 대부분에게는 아무 일도 아닌 이 동작이 누군가에게는 벽이 된다. 휠체어를 탄 사람, 유모차를 미는 사람, 다리가 불편한 어르신에게 계단 세 개는 오르지 못하는 산이다. 그래서 등장한 생각이 '[[0]] 없는 건축'이다. 경사를 완만하게 만들고, 문턱을 없애고, 손잡이를 낮춘다. 경사로 하나를 놓는 데는 돈이 더 든다. 그러나 계단을 오르지 못해 출입구 앞에서 돌아서는 사람을 생각하면, 그 돈은 낭비가 아니라 약속이 된다.\n처음에는 특별한 사람을 위한 [[1]]라고 여겼다. 그러나 경사로가 생기자 자전거를 끄는 사람도, 무거운 짐을 옮기는 사람도 그 길을 쓴다. 문턱을 없앤 집은 모든 사람이 편해졌다. 좋은 [[2]]는 특별한 누군가를 위한 배려가 결국 모두의 편리로 돌아오는 것이다.", "vocab": [{"display": "障壁(장벽)", "w": "장벽", "hanja": [["障", "가로막을 장"], ["壁", "벽 벽"]], "mean": "가로막는 벽. 눈에 보이는 벽뿐 아니라 지나가기 어렵게 만드는 모든 것을 말해요.", "intext": "그래서 등장한 생각이 '障壁 없는 건축'이다."}, {"display": "配慮(배려)", "w": "배려", "hanja": [["配", "짝 배"], ["慮", "생각할 려"]], "mean": "남의 처지를 헤아려 마음을 쓰는 일.", "intext": "처음에는 특별한 사람을 위한 配慮라고 여겼다."}, {"display": "設計(설계)", "w": "설계", "hanja": [["設", "베풀 설"], ["計", "꾀 계"]], "mean": "만들기 전에 미리 계획을 세우는 일. 좋은 설계는 처음부터 모두를 생각해요.", "intext": "좋은 設計란 특별한 누군가를 위해 만든 것이 결국 모두의 것이 되는 설계다."}], "qs": [{"type": "주제", "q": "이 글의 중심 생각으로 알맞은 것은?", "opts": ["건물에는 계단이 꼭 있어야 한다.", "장벽 없는 건축은 소수가 아니라 모든 사람을 편하게 한다.", "휠체어를 탄 사람만 경사로를 이용한다.", "유모차는 계단으로 옮기면 된다."], "a": 1, "why": "특별한 누군가를 배려한 설계가 결국 모두의 것이 된다는 것이 이 글의 중심이에요."}, {"type": "세부 확인", "q": "글의 내용과 맞는 것은?", "opts": ["경사로는 자전거를 끄는 사람도 이용한다.", "장벽 없는 건축은 문턱을 높인다.", "경사로는 휠체어를 탄 사람만 쓴다.", "설계는 특별한 사람에게만 필요한 것이다."], "a": 0, "why": "경사로가 생기자 자전거를 끄는 사람도, 무거운 짐을 옮기는 사람도 그 길을 쓴다고 했어요."}, {"type": "추론", "q": "'특별한 누군가를 위해 만든 것이 결국 모두의 것이 된다'의 뜻으로 알맞은 것은?", "opts": ["특별한 사람을 위한 시설은 낭비다.", "약한 사람을 배려한 시설이 모두에게 이익이 된다.", "모든 사람은 똑같이 불편해야 한다.", "시설은 다수를 위해서만 만들어야 한다."], "a": 1, "why": "느린 사람의 걸음에 맞춘 신호처럼, 배려가 모두의 편리로 돌아온다는 뜻이에요."}], "model": "장벽 없는 건축은 약한 사람을 배려한 설계가 결국 모두를 편하게 한다는 것을 보여 준다.", "chars": 418, "kchars": 287, "mins": 3}, {"id": "p5", "no": 6, "cat": "과학", "title": "문어의 여덟 개의 마음", "deck": "지능은 꼭 한곳에 있을까", "text": "문어의 팔 하나를 잘라도 그 팔은 한동안 움직인다. 먹이를 향해 뻗기도 한다. 문어의 [[0]]은 사람처럼 한곳에 모여 있지 않다. 머리 쪽에 큰 뇌가 하나 있고, 팔마다 작은 신경 덩어리가 따로 있다. 문어의 신경 세포 가운데 절반 이상이 이 팔들에 나뉘어 있다. 사람의 뇌에 약 860억 개의 신경 세포가 촘촘히 이어져 있는 것과는 다른 방식이다. 그래서 문어의 지능은 [[1]]되어 있다고 말한다.\n[[2]]에서 문어는 유리병의 뚜껑을 열어 먹이를 꺼냈다. 사람이 보기에는 '생각하고 푼' 것 같지만, 문어에게는 여덟 개의 팔이 각자 더듬고 시도한 결과일 수도 있다. 어느 쪽이든 분명한 것이 있다. 지능은 하나의 커다란 뇌에서만 나오는 것이 아니라는 사실이다. 문어는 우리가 지능이라고 부르던 생각의 틀을 흔들어 놓는다.", "vocab": [{"display": "神經(신경)", "w": "신경", "hanja": [["神", "귀신 신"], ["經", "지날 경"]], "mean": "몸의 감각과 움직임을 전달하는 줄. 사람은 신경이 대부분 척추와 뇌에 모여 있어요.", "intext": "문어의 神經은 사람처럼 한곳에 모여 있지 않다."}, {"display": "分散(분산)", "w": "분산", "hanja": [["分", "나눌 분"], ["散", "흩을 산"]], "mean": "하나로 모이지 않고 여럿으로 나뉘어 흩어지는 일.", "intext": "그래서 문어의 지능은 分散되어 있다고 말한다."}, {"display": "實驗(실험)", "w": "실험", "hanja": [["實", "열매 실"], ["驗", "시험할 험"]], "mean": "생각이 맞는지 직접 조건을 만들어 확인해 보는 일.", "intext": "實驗에서 문어는 유리병의 뚜껑을 열어 먹이를 꺼냈다."}], "qs": [{"type": "주제", "q": "이 글의 중심 내용으로 알맞은 것은?", "opts": ["문어는 팔이 여덟 개라 헤엄을 잘 친다.", "문어의 지능은 팔마다 나뉜 신경에서 나오는 분산된 방식이다.", "문어는 사람보다 뇌가 크다.", "문어의 팔은 잘리면 다시 자라난다."], "a": 1, "why": "팔마다 신경 덩어리가 따로 있고 지능이 흩어져 있다는 점을 중심으로 설명해요."}, {"type": "세부 확인", "q": "글의 내용과 맞는 것은?", "opts": ["문어의 모든 신경은 머리 쪽 한곳에 모여 있다.", "문어의 팔에는 작은 신경 덩어리가 따로 있다.", "문어는 유리병 뚜껑을 열지 못한다.", "문어의 팔은 잘리면 곧바로 멈춘다."], "a": 1, "why": "'팔마다 작은 신경 덩어리가 따로 있다'는 문장이 그대로 나와요."}, {"type": "추론", "q": "마지막 문장의 뜻으로 알맞은 것은?", "opts": ["문어는 지능이 없는 동물이다.", "지능은 반드시 한곳의 큰 뇌에서만 나온다고 볼 수 없다.", "사람의 뇌는 문어보다 못하다.", "문어의 지능은 사람의 지능과 똑같다."], "a": 1, "why": "'생각의 틀을 흔들어 놓는다'는 것은 지능에 대한 우리의 상식을 다시 보게 한다는 뜻이에요."}], "model": "문어의 지능은 팔마다 나뉜 신경에서 나오며, 지능이 한곳에만 있다는 생각을 흔든다.", "chars": 409, "kchars": 276, "mins": 3}, {"id": "e2", "no": 7, "cat": "경제", "title": "비싸지면 덜 산다", "deck": "수요와 공급이 만드는 값", "text": "'딸기가 비싸졌대.' 그러면 사람들은 딸기를 덜 산다. 반대로 값이 내려가면 더 산다. 이렇게 사려는 사람들이 원하는 양을 [[0]]라고 한다. 한편 값이 오르면 파는 사람은 더 많이 내놓으려 한다. 시장에 내놓으려는 양을 [[1]]이라고 한다. 수요와 공급은 값이 움직이면 서로 반대 방향으로 움직인다. 그래서 둘이 만나는 자리에서 [[2]]이 정해진다.\n그런데 늘 그렇게만 되지는 않는다. 값이 올라도 꼭 사야 하는 물건은 사려는 마음이 잘 줄지 않는다. 약이나 쌀처럼 없으면 곤란한 것이다. 또 유행을 타면 값이 비싸도 사려는 사람이 늘어난다. 그래서 가격은 숫자 하나가 아니라, 사려는 마음과 팔려는 마음이 만나서 생긴 약속에 가깝다.", "vocab": [{"display": "需要(수요)", "w": "수요", "hanja": [["需", "구할 수"], ["要", "요긴할 요"]], "mean": "사려는 사람들이 원하는 양. 값이 오르면 대개 줄어요.", "intext": "이렇게 사려는 사람들이 원하는 양을 수요라고 한다."}, {"display": "供給(공급)", "w": "공급", "hanja": [["供", "이바지할 공"], ["給", "줄 급"]], "mean": "팔려고 시장에 내놓는 양. 값이 오르면 늘어나요.", "intext": "시장에 내놓으려는 양을 공급이라고 한다."}, {"display": "價格(가격)", "w": "가격", "hanja": [["價", "값 가"], ["格", "격식 격"]], "mean": "물건의 값. 수요와 공급이 만나는 자리에서 정해져요.", "intext": "그래서 둘이 만나는 자리에서 가격이 정해진다."}], "qs": [{"type": "주제", "q": "이 글의 중심 내용으로 알맞은 것은?", "opts": ["가격은 수요와 공급이 만나는 자리에서 정해진다.", "딸기는 다른 과일보다 비싸다.", "값이 오르면 사람들은 더 많이 산다.", "유행하는 물건은 값이 내려간다."], "a": 0, "why": "사려는 양과 팔려는 양이 만나는 곳에서 값이 정해진다는 것이 글의 뼈대예요."}, {"type": "세부 확인", "q": "글의 내용과 맞는 것은?", "opts": ["값이 오르면 파는 사람은 덜 내놓으려 한다.", "약이나 쌀은 값이 올라도 사려는 마음이 잘 줄지 않는다.", "수요와 공급은 늘 같은 방향으로 움직인다.", "유행하는 물건은 값이 비싸면 아무도 사지 않는다."], "a": 1, "why": "'약이나 쌀처럼 없으면 곤란한 것'은 값이 올라도 사려는 마음이 잘 줄지 않는다고 했어요."}, {"type": "추론", "q": "'가격은 … 약속에 가깝다'의 뜻으로 알맞은 것은?", "opts": ["가격은 정부가 정해 주는 숫자다.", "가격은 사려는 사람과 팔려는 사람이 함께 만들어 가는 값이다.", "가격은 아무도 정할 수 없다.", "가격은 물건의 무게로 정해진다."], "a": 1, "why": "숫자 하나가 아니라 두 마음이 만나 생긴 것이라고 했으니, 함께 만드는 값이라는 뜻이에요."}], "model": "가격은 사려는 양과 팔려는 양이 만나는 자리에서 정해지며, 사고파는 사람들의 마음이 함께 만든 값이다.", "chars": 361, "kchars": 246, "mins": 3}, {"id": "b2", "no": 8, "cat": "성경", "title": "어두운 골짜기에서도", "deck": "시편 23편 · 여호와는 나의 목자", "text": "시편 23편은 다윗이 부른 노래다. 다윗은 어릴 때 양을 치던 목동이었다. 그래서 그는 하나님을 [[0]]에 비유한다. '여호와는 나의 목자시니 내게 부족함이 없으리로다.' 목자는 양이 풀을 뜯을 곳을 찾아 주고, 위험한 곳으로 가지 않도록 앞에서 인도한다. 양은 눈이 어두워 길을 잘 찾지 못한다. 그런 양에게 목자가 있다는 것은 안심되는 일이다.\n노래는 계속된다. '내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라.' 여기서 골짜기는 실제 산길일 수도, 두렵고 힘든 시간일 수도 있다. 시인은 지팡이와 막대기가 나를 [[1]]하신다고 고백한다. 그리고 '은혜와 진리가 평생 나를 따르리니 내가 여호와의 집에 영원히 살리로다' 하고 노래한다. 이 노래의 [[2]]은 어려운 일이 없다는 뜻이 아니라, 어려운 일 속에서도 함께 있어 주시는 분이 있다는 뜻이다.", "vocab": [{"display": "牧者(목자)", "w": "목자", "hanja": [["牧", "칠 목"], ["者", "놈 자"]], "mean": "양을 치는 사람. 시편에서는 양을 돌보는 하나님을 가리켜요.", "intext": "그래서 그는 하나님을 목자에 비유한다."}, {"display": "安慰(안위)", "w": "안위", "hanja": [["安", "편안 안"], ["慰", "위로할 위"]], "mean": "마음을 편안하게 하고 위로하는 일. '위로'와 비슷한 한자말이에요.", "intext": "시인은 지팡이와 막대기가 나를 안위하신다고 고백한다."}, {"display": "恩寵(은총)", "w": "은총", "hanja": [["恩", "은혜 은"], ["寵", "사랑할 총"]], "mean": "값없이 베풀어 주는 사랑과 돌봄.", "intext": "이 노래의 은총은 어려운 일이 없다는 뜻이 아니라, 함께 있어 주시는 분이 있다는 뜻이다."}], "qs": [{"type": "주제", "q": "이 시편에서 시인이 고백하는 마음으로 가장 알맞은 것은?", "opts": ["혼자서도 무엇이든 해낼 수 있다는 자신감", "목자처럼 돌보시는 분과 함께 있으니 두렵지 않다는 믿음", "골짜기로는 가지 않겠다는 다짐", "양을 많이 기르고 싶다는 바람"], "a": 1, "why": "'주께서 나와 함께 하심이라'가 이 노래의 중심이에요. 함께 계셔서 두렵지 않다는 고백이에요."}, {"type": "세부 확인", "q": "시편 23편의 말씀과 맞지 않는 것은?", "opts": ["여호와는 나의 목자시니 부족함이 없다.", "사망의 음침한 골짜기로 다닐지라도 두려워하지 않는다.", "지팡이와 막대기가 나를 안위하신다.", "양 떼가 사라져 다시는 돌아오지 않는다."], "a": 3, "why": "양 떼가 사라진다는 말은 나오지 않아요. 오히려 은혜와 진리가 평생 따른다고 노래해요."}, {"type": "추론", "q": "시인이 하나님을 '목자'에 비유한 까닭으로 알맞은 것은?", "opts": ["양이 가장 값진 동물이기 때문이다.", "목자가 양을 돌보듯 하나님이 자기 백성을 돌보시기 때문이다.", "다윗이 목자가 되고 싶어서였다.", "골짜기 길을 잘 알기 때문이다."], "a": 1, "why": "목자가 양의 먹을 곳과 쉴 곳을 찾아 주고 지키듯, 하나님이 돌보신다는 뜻을 담았어요."}], "model": "목자가 양을 지키듯 하나님이 함께하시니, 어두운 골짜기에서도 두렵지 않고 은총이 이어진다.", "chars": 452, "kchars": 308, "mins": 3}, {"id": "p8", "no": 9, "cat": "사회", "title": "딱 하나 남았습니다", "deck": "급해진 마음은 어디서 올까", "text": "'딱 하나 남았습니다.' 인터넷 쇼핑몰에서 흔히 보는 문구다. 실제로 [[0]]가 하나뿐인지는 알기 어렵다. 남은 수를 알려 주는 대신, 사라질지 모른다는 불안을 자극하는 것이다. 사람은 무엇을 얻는 기쁨보다 무엇을 잃는 아픔을 더 크게 느낀다. 그래서 '품절 임박'이라는 말은 생각보다 큰 힘을 낸다.\n여기에 '지금 12명이 보고 있어요' 같은 문구가 붙으면 마음은 더 급해진다. 다른 사람도 원한다는 사실이 물건의 값을 올려 보이게 하기 때문이다. 이런 [[1]]를 노린 [[2]]은 이제 흔한 기술이 되었다. 다만 그 기술이 늘 정직한 것은 아니다. 문구를 읽는 순간 '나는 지금 무엇 때문에 사려는 걸까' 하고 한 번 멈춰 보는 것이 필요하다.", "vocab": [{"display": "在庫(재고)", "w": "재고", "hanja": [["在", "있을 재"], ["庫", "곳집 고"]], "mean": "창고에 남아 있는 물건. '곳집'은 물건을 넣어 두는 집이에요.", "intext": "실제로 在庫가 하나뿐인지는 알기 어렵다."}, {"display": "心理(심리)", "w": "심리", "hanja": [["心", "마음 심"], ["理", "다스릴 리"]], "mean": "마음이 움직이는 방식. 겉으로 드러나지 않는 마음의 이치예요.", "intext": "이런 心理를 노린 販促은 이제 흔한 기술이 되었다."}, {"display": "販促(판촉)", "w": "판촉", "hanja": [["販", "팔 판"], ["促", "재촉할 촉"]], "mean": "물건을 더 팔기 위해 사도록 재촉하는 일.", "intext": "이런 心理를 노린 販促은 이제 흔한 기술이 되었다."}], "qs": [{"type": "주제", "q": "이 글의 중심 생각으로 알맞은 것은?", "opts": ["인터넷 쇼핑은 재고를 정확히 알려 주지 않는다.", "구매를 재촉하는 문구는 심리를 이용하므로 한 번쯤 멈춰 볼 필요가 있다.", "품절 임박 문구는 언제나 사실이다.", "물건은 남은 수가 적을수록 좋은 것이다."], "a": 1, "why": "문구가 불안을 자극한다는 점을 짚은 뒤, 한 번 멈춰 보라고 말하고 있어요."}, {"type": "세부 확인", "q": "글의 내용과 맞는 것은?", "opts": ["사람은 잃는 아픔보다 얻는 기쁨을 더 크게 느낀다.", "다른 사람도 원한다는 사실은 물건을 더 값져 보이게 한다.", "판촉 문구는 언제나 정직하다.", "재고가 하나뿐인지는 문구만 보면 정확히 알 수 있다."], "a": 1, "why": "'다른 사람도 원한다는 사실이 물건의 값을 올려 보이게 한다'는 문장이 그대로 나와요."}, {"type": "어휘", "q": "'물건의 값을 올려 보이게'의 뜻으로 알맞은 것은?", "opts": ["실제 가격을 비싸게 바꾼다.", "실제보다 더 갖고 싶고 값진 것처럼 느껴지게 한다.", "물건의 품질을 좋게 바꾼다.", "파는 사람의 이익을 늘린다."], "a": 1, "why": "'보이게'가 붙었으니 실제로 바뀌는 것이 아니라 그렇게 느껴진다는 뜻이에요."}], "model": "품절 임박 문구는 잃을지 모른다는 불안을 자극해 마음을 급하게 만든다.", "chars": 366, "kchars": 241, "mins": 3}, {"id": "p9", "no": 10, "cat": "과학", "title": "빙하가 녹으면 하루가 길어진다", "deck": "팽이처럼 도는 지구의 하루", "text": "지구는 하루에 한 번씩 돈다. 이 [[0]]의 속도는 지구의 [[1]]이 어디에 몰려 있는지에 따라 달라진다. 팽이도 팔을 벌리면 천천히 돌고, 팔을 모으면 빨리 도는 것과 같은 원리다. 지구의 물은 대부분 극지방의 얼음으로 남아 있다. 그 얼음이 녹아 바다로 퍼지면, 무거운 물이 극에서 적도 쪽으로 옮겨 간다. 그러면 지구의 몸이 조금 넓어진 셈이 되어 회전이 느려진다. 실제로 지구의 하루는 아주 조금씩 길어지고 있다.\n그런데 최근에는 반대의 일도 일어난다. 큰 지진이 일어나면 [[2]]이 휘면서 질량이 가운데로 몰리고, 하루가 수백만 분의 1초 짧아지기도 한다. 우리가 느끼지 못하는 사이에도 지구의 하루는 조금씩 달라지고 있는 것이다.", "vocab": [{"display": "自轉(자전)", "w": "자전", "hanja": [["自", "스스로 자"], ["轉", "구를 전"]], "mean": "지구 같은 천체가 제 중심을 축으로 스스로 도는 일.", "intext": "이 自轉의 속도는 지구의 質量이 어디에 몰려 있는지에 따라 달라진다."}, {"display": "質量(질량)", "w": "질량", "hanja": [["質", "바탕 질"], ["量", "헤아릴 량"]], "mean": "물체가 가진 양. 무게와 비슷하지만, 어디에 있든 변하지 않는 값이에요.", "intext": "이 自轉의 속도는 지구의 質量이 어디에 몰려 있는지에 따라 달라진다."}, {"display": "地殼(지각)", "w": "지각", "hanja": [["地", "땅 지"], ["殼", "껍질 각"]], "mean": "지구의 가장 바깥을 덮은 단단한 껍질. 우리가 딛고 사는 땅이에요.", "intext": "큰 지진이 일어나면 地殼이 휘면서 질량이 가운데로 몰리고, 하루가 수백만 분의 1초 짧아지기도 한다."}], "qs": [{"type": "주제", "q": "이 글의 중심 내용으로 알맞은 것은?", "opts": ["지구는 하루에 두 번씩 돈다.", "지구의 자전 속도는 질량이 어디에 몰려 있는지에 따라 달라진다.", "빙하가 녹으면 바다가 깊어진다.", "지진은 지구의 하루를 늘 길게 만든다."], "a": 1, "why": "질량의 위치가 바뀌면 회전 속도가 달라진다는 것이 글의 뼈대예요."}, {"type": "세부 확인", "q": "글의 내용과 맞는 것은?", "opts": ["빙하가 녹아 물이 적도 쪽으로 퍼지면 하루가 길어진다.", "빙하가 녹으면 하루가 짧아진다.", "큰 지진은 지구의 하루를 늘 길게 만든다.", "팽이는 팔을 벌리면 빨리 돈다."], "a": 0, "why": "물이 극에서 적도로 옮겨 가면 지구의 몸이 넓어져 회전이 느려지고, 하루가 길어져요."}, {"type": "추론", "q": "팽이를 예로 든 까닭으로 알맞은 것은?", "opts": ["팽이가 지구보다 오래 돌기 때문이다.", "질량이 퍼지면 회전이 느려진다는 원리를 쉽게 이해시키려고.", "지구가 팽이처럼 생겼기 때문이다.", "지구의 하루가 24시간임을 알리려고."], "a": 1, "why": "어려운 원리를 눈에 보이는 팽이에 빗대어 설명하는 방법이에요."}], "model": "지구의 자전 속도는 물과 지각의 움직임으로 질량 분포가 바뀌면서 조금씩 달라진다.", "chars": 363, "kchars": 248, "mins": 3}, {"id": "e3", "no": 11, "cat": "경제", "title": "이자가 이자를 낳는다", "deck": "복리 · 시간이 만드는 차이", "text": "어릴 때 저금통에 동전을 모아 본 적이 있을 것이다. 저금통은 돈을 모으는 가장 단순한 방법이다. 그런데 은행에 맡기면 돈이 조금씩 자란다. 맡긴 돈에 [[0]]가 붙기 때문이다. 이렇게 붙은 이자를 다시 맡기면, 다음에는 그 이자에도 이자가 붙는다. 이것을 [[1]]라고 한다. 100만 원을 한 해 5퍼센트로 맡기면 첫 해에는 5만 원이 붙어 105만 원이 된다. 둘째 해에는 105만 원의 5퍼센트인 5만 2천 5백 원이 붙는다. 10년, 20년이 지나면 차이는 훨씬 커진다. 처음 몇 해는 별것 아닌 것처럼 보이지만, 시간이 길어질수록 눈덩이처럼 불어난다.\n빚도 같은 방식으로 늘어난다. 그래서 [[2]]이 중요하다. 조금씩이라도 일찍 시작한 사람이 나중에 웃는다. 돈을 모으는 일은 재능이 아니라 참을성의 싸움이다.", "vocab": [{"display": "利子(이자)", "w": "이자", "hanja": [["利", "이로울 리"], ["子", "아들 자"]], "mean": "돈을 맡기거나 빌린 값으로 붙는 돈.", "intext": "맡긴 돈에 이자가 붙기 때문이다."}, {"display": "複利(복리)", "w": "복리", "hanja": [["複", "겹칠 복"], ["利", "이로울 리"]], "mean": "이자에 또 이자가 붙는 계산 방식. 시간이 길수록 차이가 크게 벌어져요.", "intext": "이렇게 붙은 이자를 다시 맡기면, 다음에는 그 이자에도 이자가 붙는다. 이것을 복리라고 한다."}, {"display": "期間(기간)", "w": "기간", "hanja": [["期", "기약할 기"], ["間", "사이 간"]], "mean": "어떤 일이 이어지는 동안의 시간. 복리는 이 기간이 길수록 힘이 커져요.", "intext": "빚도 같은 방식으로 늘어난다. 그래서 기간이 중요하다."}], "qs": [{"type": "주제", "q": "이 글의 중심 내용으로 알맞은 것은?", "opts": ["복리는 시간이 길수록 큰 차이를 만든다.", "은행에 돈을 맡기면 손해를 본다.", "빚은 시간이 지나면 저절로 줄어든다.", "저금통은 은행보다 이자를 많이 준다."], "a": 0, "why": "이자에 이자가 붙는 방식, 그래서 오래 둘수록 차이가 커진다는 것이 글의 중심이에요."}, {"type": "세부 확인", "q": "100만 원을 한 해 5퍼센트로 맡겼을 때, 둘째 해에 붙는 이자로 맞는 것은?", "opts": ["5만 원", "5만 2천 5백 원", "10만 원", "105만 원"], "a": 1, "why": "둘째 해에는 105만 원의 5퍼센트가 붙으니 5만 2천 5백 원이에요. 첫해 이자에도 이자가 붙는 것이 복리예요."}, {"type": "추론", "q": "'빚도 같은 방식으로 늘어난다'의 뜻으로 알맞은 것은?", "opts": ["빚은 언제나 갚을 수 없다.", "빚도 이자에 이자가 붙어 빠르게 불어난다.", "빚을 내면 돈이 늘어난다.", "빚은 은행만 질 수 있다."], "a": 1, "why": "복리와 같은 방식이라는 말이니, 빚도 이자에 이자가 붙어 눈덩이처럼 늘어난다는 뜻이에요."}], "model": "복리는 이자에 이자가 붙는 방식이라, 일찍 시작하고 오래 두는 사람에게 큰 차이를 만든다.", "chars": 407, "kchars": 261, "mins": 3}, {"id": "b3", "no": 12, "cat": "성경", "title": "사랑은 오래 참고", "deck": "고린도전서 13장 · 사랑의 노래", "text": "고린도전서 13장은 흔히 '사랑의 노래'라고 불린다. 바울은 이렇게 시작한다. '내가 사람의 방언과 천사의 말을 할지라도 사랑이 없으면 소리 나는 구리와 울리는 꽹과리가 되고.' 재능이 있어도 사랑이 없으면 아무것도 아니라는 뜻이다. 이어서 사랑이 어떤 것인지 말한다. 사랑은 오래 참고, 사랑은 온유하며, 시기하지 않으며, 자랑하지 않으며, 교만하지 않으며, 자기 유익을 구하지 않으며, 성내지 않으며, 악한 것을 생각하지 않는다. 여기서 [[0]]는 참고 견디는 힘이고, [[1]]은 나를 낮추고 남을 세워 주는 태도다.\n바울은 마지막에 말한다. '이제 믿음 소망 사랑 이 세 가지는 계속 있으리니 이 가운데의 으뜸은 사랑이니라.' 재능은 줄어들고, 자랑은 빛을 잃는다. 그러나 사랑은 [[2]]하다. 이 노래는 사랑이 한순간의 느낌이 아니라 매일의 태도라고 말한다.", "vocab": [{"display": "忍耐(인내)", "w": "인내", "hanja": [["忍", "참을 인"], ["耐", "견딜 내"]], "mean": "'오래 참고'의 뜻. 괴로움을 참고 견디는 힘이에요.", "intext": "여기서 인내는 참고 견디는 힘이다."}, {"display": "謙遜(겸손)", "w": "겸손", "hanja": [["謙", "겸손할 겸"], ["遜", "겸손할 손"]], "mean": "나를 낮추고 남을 높여 주는 태도.", "intext": "겸손은 나를 낮추고 남을 세워 주는 태도다."}, {"display": "永遠(영원)", "w": "영원", "hanja": [["永", "길 영"], ["遠", "멀 원"]], "mean": "끝없이 오래 이어지는 것.", "intext": "재능은 줄어들고 자랑은 빛을 잃지만, 사랑은 영원하다."}], "qs": [{"type": "주제", "q": "이 말씀에서 사랑에 대해 하는 말로 가장 알맞은 것은?", "opts": ["재능이 있으면 사랑은 필요 없다.", "사랑은 어떤 재능보다 으뜸이며 오래 남는다.", "사랑은 한순간의 느낌이므로 오래가지 않는다.", "자랑하는 마음도 사랑의 한 부분이다."], "a": 1, "why": "'이 가운데의 으뜸은 사랑'이라는 말과, 사랑은 영원하다는 말이 중심이에요."}, {"type": "세부 확인", "q": "사랑의 모습으로 말씀에 나오지 않는 것은?", "opts": ["오래 참는다.", "시기하지 않는다.", "자기 유익을 구하지 않는다.", "남보다 앞서려 한다."], "a": 3, "why": "말씀은 자기 유익을 구하지 않고 자랑하지 않는다고 해요. 앞서려는 마음은 사랑의 모습이 아니에요."}, {"type": "추론", "q": "'소리 나는 구리와 울리는 꽹과리'에 비유한 까닭으로 알맞은 것은?", "opts": ["소리가 크면 사람들이 모이기 때문이다.", "겉으로는 요란해도 마음이 없으면 아무 뜻이 없다는 것을 보여 주려고.", "악기를 잘 다루는 것이 중요하기 때문이다.", "사랑은 큰 소리로 전해야 하기 때문이다."], "a": 1, "why": "재능과 말이 요란해도 사랑이 없으면 빈 소리라는 뜻을 악기에 빗대어 말했어요."}], "model": "사랑은 재능보다 으뜸이며, 참고 겸손히 행하는 매일의 태도로 오래 남는다.", "chars": 433, "kchars": 293, "mins": 3}];
+  var TOTAL = PASSAGES.length;
+  var START = new Date(2026, 11, 16);          /* 2026-12-16: 제1호의 날 */
+  var DAY = 86400000;
+  var MARKS = ["①", "②", "③", "④"];
+
+  /* ---------- tiny helpers ---------- */
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+  function ymd(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function shift(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function todayKey(){ return ymd(new Date()); }
+  function todayIdx(){
+    var diff = Math.round((midnight(new Date()) - midnight(START)) / DAY);
+    var i = diff % TOTAL;
+    if(i < 0) i += TOTAL;
+    return i;
+  }
+  function todayPassage(){ return PASSAGES[todayIdx()]; }
+
+  /* ---------- hairline icons (1px stroke, no emoji) ---------- */
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var PATHS = {
+    check:"M2.6 8.2l3.1 3.1 6.7-7.2",
+    chevron:"M3.6 6.2l4.4 4.4 4.4-4.4",
+    arrow:"M10 2.5L4.5 8l5.5 5.5",
+    cross:"M3.5 3.5l9 9M12.5 3.5l-9 9"
+  };
+  function icon(name, size, sw){
+    var s = document.createElementNS(SVGNS, "svg");
+    s.setAttribute("viewBox", "0 0 16 16");
+    s.setAttribute("width", String(size || 14));
+    s.setAttribute("height", String(size || 14));
+    s.setAttribute("fill", "none");
+    s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", String(sw || 1.4));
+    s.setAttribute("stroke-linecap", "round");
+    s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    s.setAttribute("focusable", "false");
+    var p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", PATHS[name]);
+    s.appendChild(p);
+    return s;
+  }
+
+  /* ---------- saved state: one key per thing they change ---------- */
+  var store = {
+    get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  };
+  function isRead(id){ return !!store.get("kr.read." + id); }
+  function ansOf(id){
+    try { var o = JSON.parse(store.get("kr.ans." + id) || "{}"); return (o && typeof o === "object") ? o : {}; }
+    catch(e){ return {}; }
+  }
+  function sumOf(id){ return store.get("kr.sum." + id) || ""; }
+  function daySet(){
+    var o = {};
+    try {
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf("kr.day.") === 0) o[k.slice(7)] = true;
+      }
+    } catch(e){}
+    return o;
+  }
+  function streak(){
+    var d = daySet();
+    var n = 0;
+    var cur = midnight(new Date());
+    if(!d[ymd(cur)]) cur = shift(cur, -1);
+    while(d[ymd(cur)]){ n++; cur = shift(cur, -1); }
+    return n;
+  }
+  function readCount(){
+    var n = 0;
+    for(var i = 0; i < TOTAL; i++){ if(isRead(PASSAGES[i].id)) n++; }
+    return n;
+  }
+
+  /* ---------- elements ---------- */
+  var view = document.getElementById("view");
+  var weekEl = document.getElementById("week");
+  var streakEl = document.getElementById("streak");
+  var archBody = document.getElementById("archBody");
+  var archToggle = document.getElementById("archToggle");
+  var archChev = document.getElementById("archChev");
+  var archCount = document.getElementById("archCount");
+  var archProgress = document.getElementById("archProgress");
+  var archBar = document.getElementById("archBar");
+  var footDate = document.getElementById("footDate");
+  var sheetWrap = document.getElementById("sheetWrap");
+  var sheetCard = document.getElementById("sheet");
+  var sheetBg = document.getElementById("sheetBg");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- masthead ---------- */
+  function renderStreak(){
+    var n = streak();
+    streakEl.textContent = "";
+    if(n > 0){
+      streakEl.appendChild(el("b", "sk-n", String(n)));
+      streakEl.appendChild(el("span", "sk-t", "일 연속"));
+    } else {
+      streakEl.appendChild(el("span", "sk-t", "오늘부터"));
+    }
+  }
+  function renderWeek(){
+    var d = daySet();
+    var t = midnight(new Date());
+    var labels = "일월화수목금토";
+    weekEl.textContent = "";
+    for(var i = 6; i >= 0; i--){
+      var day = shift(t, -i);
+      var isToday = (i === 0);
+      var on = !!d[ymd(day)];
+      var col = el("div", "wd" + (isToday ? " is-today" : "") + (on ? " is-on" : ""));
+      col.appendChild(el("span", "wd-l", labels.charAt(day.getDay())));
+      col.appendChild(el("span", "wd-d", ""));
+      if(isToday) col.setAttribute("aria-current", "date");
+      if(on) col.setAttribute("aria-label", (day.getMonth() + 1) + "월 " + day.getDate() + "일 읽음");
+      weekEl.appendChild(col);
+    }
+  }
+
+  /* ---------- article ---------- */
+  function paraEl(text, p){
+    var pe = el("p");
+    var parts = text.split(/\[\[(\d+)\]\]/);
+    for(var i = 0; i < parts.length; i++){
+      if(i % 2 === 1){
+        pe.appendChild(vocabEl(p, parseInt(parts[i], 10)));
+      } else if(parts[i]){
+        pe.appendChild(document.createTextNode(parts[i]));
+      }
+    }
+    return pe;
+  }
+  function splitWord(display){
+    var m = display.match(/^([^()（）]+)[(（]([^()（）]+)[)）]$/);
+    if(!m) return { word: display, reading: "" };
+    return { word: m[1], reading: m[2] };
+  }
+  function vocabEl(p, vi){
+    var v = p.vocab[vi];
+    var sp = splitWord(v.display);
+    var b = el("button", "v");
+    b.type = "button";
+    b.setAttribute("aria-label", v.w + " 뜻 보기");
+    var t = el("span", "v-t");
+    t.appendChild(document.createTextNode(sp.word));
+    if(sp.reading) t.appendChild(el("span", "v-r", "(" + sp.reading + ")"));
+    b.appendChild(t);
+    b.addEventListener("click", function(){ openVocab(p, vi); });
+    return b;
+  }
+  function readMark(){
+    var m = el("span", "read-mark");
+    m.appendChild(icon("check", 11, 1.8));
+    m.appendChild(document.createTextNode("읽음"));
+    return m;
+  }
+  function sep(){ return el("span", "sep", ""); }
+
+  function readerInto(container, p, isToday){
+    var read = isRead(p.id);
+    var art = el("article", "article" + (read ? " is-read" : ""));
+    if(read) art.setAttribute("data-read", "1");
+
+    var meta = el("div", "meta");
+    meta.appendChild(el("span", "issue", "제 " + pad2(p.no) + " 호"));
+    meta.appendChild(sep());
+    meta.appendChild(el("span", "cat", p.cat));
+    meta.appendChild(sep());
+    meta.appendChild(el("span", "len", p.chars + "자 · 약 " + p.mins + "분"));
+    if(read){ meta.appendChild(sep()); meta.appendChild(readMark()); }
+    art.appendChild(meta);
+
+    art.appendChild(el("h2", "p-title", p.title));
+    art.appendChild(el("p", "deck", p.deck));
+    art.appendChild(el("div", "rule"));
+
+    var body = el("div", "passage");
+    var pars = p.text.split("\n");
+    for(var i = 0; i < pars.length; i++) body.appendChild(paraEl(pars[i], p));
+    art.appendChild(body);
+    art.appendChild(el("div", "endmark", ""));
+
+    var hint = el("div", "vocab-hint");
+    hint.appendChild(el("span", "hint-sample", ""));
+    hint.appendChild(document.createTextNode("밑줄 친 낱말을 누르면 한자와 뜻이 열려요 · " + p.vocab.length + "개"));
+    art.appendChild(hint);
+
+    container.appendChild(art);
+    container.appendChild(questionsInto(p));
+    container.appendChild(summaryFor(p));
+    container.appendChild(doneFor(p, isToday, art, meta));
+  }
+
+  /* ---------- questions ---------- */
+  function questionsInto(p){
+    var wrap = el("section", "qs");
+    var head = el("div", "sec-head");
+    head.appendChild(el("h3", "sec-title", "이해 확인"));
+    head.appendChild(el("span", "sec-sub", "3문제 · 누르면 바로 채점"));
+    wrap.appendChild(head);
+    var saved = ansOf(p.id);
+    for(var i = 0; i < p.qs.length; i++){
+      var picked = saved[i];
+      if(typeof picked !== "number" || picked < 0 || picked > 3) picked = null;
+      wrap.appendChild(qBlock(p, p.qs[i], i, picked));
+    }
+    return wrap;
+  }
+  function optIcon(kind){
+    var s = el("span", "opt-ico");
+    s.appendChild(icon(kind === "right" ? "check" : "cross", 13, 1.5));
+    return s;
+  }
+  function qBlock(p, q, qi, picked){
+    var box = el("div", "q");
+
+    var top = el("div", "q-top");
+    top.appendChild(el("span", "q-no", pad2(qi + 1)));
+    top.appendChild(el("span", "q-type", q.type));
+    box.appendChild(top);
+
+    box.appendChild(el("p", "q-text", q.q));
+
+    var opts = el("div", "opts");
+    var answered = (picked !== null && picked !== undefined);
+    for(var oi = 0; oi < q.opts.length; oi++){
+      var b = el("button", "opt");
+      b.type = "button";
+      b.appendChild(el("span", "mark", MARKS[oi]));
+      b.appendChild(el("span", "ot", q.opts[oi]));
+      if(answered){
+        if(oi === q.a){ b.classList.add("is-answer"); b.appendChild(optIcon("right")); }
+        else if(oi === picked){ b.classList.add("is-wrong"); b.appendChild(optIcon("wrong")); }
+        b.disabled = true;
+        b.setAttribute("aria-disabled", "true");
+      } else {
+        (function(index){
+          b.addEventListener("click", function(){ answer(box, opts, q, p, qi, index); });
+        })(oi);
+      }
+      opts.appendChild(b);
+    }
+    box.appendChild(opts);
+    if(answered) box.appendChild(whyEl(q, picked));
+    return box;
+  }
+  function whyEl(q, picked){
+    var good = (picked === q.a);
+    var w = el("div", "why" + (good ? " good" : ""));
+    w.appendChild(el("b", "why-t", good ? "정답" : "오답"));
+    w.appendChild(el("p", "why-p", q.why));
+    if(!good){
+      w.appendChild(el("p", "why-a", "정답 " + MARKS[q.a] + " " + q.opts[q.a]));
+    }
+    return w;
+  }
+  function answer(box, opts, q, p, qi, oi){
+    var saved = ansOf(p.id);
+    saved[qi] = oi;
+    store.set("kr.ans." + p.id, JSON.stringify(saved));
+
+    var kids = opts.children;
+    for(var i = 0; i < kids.length; i++){
+      var b = kids[i];
+      b.disabled = true;
+      b.setAttribute("aria-disabled", "true");
+      if(i === q.a){ b.classList.add("is-answer"); b.appendChild(optIcon("right")); }
+      else if(i === oi){ b.classList.add("is-wrong"); b.appendChild(optIcon("wrong")); }
+    }
+    box.appendChild(whyEl(q, oi));
+    if(oi === q.a) toast("정답이에요");
+  }
+
+  /* ---------- one-line summary ---------- */
+  function feedbackFor(p, text){
+    var t = (text || "").replace(/\s+/g, " ").trim();
+    if(!t) return "";
+    var len = t.length;
+    var msg;
+    if(len < 10) msg = "한 문장만 더 — 누가, 무엇을, 어떻게 중 하나를 넣어 볼까요?";
+    else if(len < 25) msg = "좋아요, 핵심이 보여요.";
+    else msg = "아주 좋아요 — 지문을 자기 말로 다시 쓴 것 같아요.";
+    var hit = 0;
+    for(var i = 0; i < p.vocab.length; i++){
+      if(t.indexOf(p.vocab[i].w) >= 0) hit++;
+    }
+    if(hit > 0) msg += " 핵심 낱말까지 담았네요.";
+    return msg;
+  }
+  function summaryFor(p){
+    var sec = el("section", "sum");
+    var head = el("div", "sec-head");
+    var bible = (p.cat === "성경");
+    head.appendChild(el("h3", "sec-title", bible ? "한 줄 묵상" : "한 줄 요약"));
+    head.appendChild(el("span", "sec-sub", "하고 싶으면"));
+    sec.appendChild(head);
+
+    var box = el("div", "sum-box");
+    var ta = el("textarea", "sum-in");
+    ta.setAttribute("maxlength", "140");
+    ta.setAttribute("rows", "3");
+    ta.placeholder = bible ? "이 말씀을 한 문장으로 줄이면?" : "이 지문을 한 문장으로 줄이면?";
+    ta.value = sumOf(p.id);
+    box.appendChild(ta);
+
+    var foot = el("div", "sum-foot");
+    var cnt = el("span", "sum-count", ta.value.length + " / 140");
+    var btn = el("button", "sum-btn", "요약 남기기");
+    btn.type = "button";
+    foot.appendChild(cnt);
+    foot.appendChild(btn);
+    box.appendChild(foot);
+
+    var fb = el("p", "sum-fb", feedbackFor(p, ta.value));
+    box.appendChild(fb);
+
+    var mLabel = bible ? "모범 묵상 보기" : "모범 요약 보기";
+    var mBtn = el("button", "model-btn", mLabel);
+    mBtn.type = "button";
+    var mTxt = el("p", "model-txt", p.model);
+    mTxt.hidden = true;
+    mBtn.addEventListener("click", function(){
+      mTxt.hidden = !mTxt.hidden;
+      mBtn.textContent = mTxt.hidden ? mLabel : (bible ? "모범 묵상 접기" : "모범 요약 접기");
+    });
+    box.appendChild(mBtn);
+    box.appendChild(mTxt);
+
+    function save(){
+      store.set("kr.sum." + p.id, ta.value);
+      fb.textContent = feedbackFor(p, ta.value);
+      if(ta.value.trim()) toast("요약을 남겼어요");
+    }
+    ta.addEventListener("input", function(){ cnt.textContent = ta.value.length + " / 140"; });
+    ta.addEventListener("change", save);
+    btn.addEventListener("click", save);
+
+    sec.appendChild(box);
+    return sec;
+  }
+
+  /* ---------- completion ---------- */
+  function doneFor(p, isToday, art, meta){
+    var over = isToday ? !!daySet()[todayKey()] : isRead(p.id);
+    var b = el("button", "done" + (over ? " is-done" : ""));
+    b.type = "button";
+    if(over){
+      b.appendChild(icon("check", 14, 1.8));
+      b.appendChild(document.createTextNode("읽음"));
+      b.disabled = true;
+      b.setAttribute("aria-disabled", "true");
+      return b;
+    }
+    b.textContent = isToday ? "오늘 지문 마치기" : "이 지문 마치기";
+    b.addEventListener("click", function(){ complete(p, b, art, meta); });
+    return b;
+  }
+  function complete(p, b, art, meta){
+    if(!isRead(p.id)) store.set("kr.read." + p.id, todayKey());
+    store.set("kr.day." + todayKey(), p.id);
+
+    b.textContent = "";
+    b.appendChild(icon("check", 14, 1.8));
+    b.appendChild(document.createTextNode("읽음"));
+    b.classList.add("is-done");
+    b.disabled = true;
+    b.setAttribute("aria-disabled", "true");
+
+    art.classList.add("is-read");
+    if(art.getAttribute && art.getAttribute("data-read") !== "1"){
+      meta.appendChild(sep());
+      meta.appendChild(readMark());
+      art.setAttribute("data-read", "1");
+    }
+
+    renderStreak();
+    renderWeek();
+    renderArchive();
+
+    var n = streak();
+    toast(n > 1 ? "마쳤어요 · " + n + "일 연속" : "오늘의 지문을 마쳤어요");
+  }
+
+  /* ---------- views ---------- */
+  function showToday(){
+    view.textContent = "";
+    readerInto(view, todayPassage(), true);
+  }
+  function showPassage(p){
+    view.textContent = "";
+    var back = el("button", "back");
+    back.type = "button";
+    back.appendChild(icon("arrow", 13, 1.5));
+    back.appendChild(document.createTextNode("오늘의 지문"));
+    back.addEventListener("click", showToday);
+    view.appendChild(back);
+    readerInto(view, p, false);
+    /* 지난 지문 목록은 화면 아래에 있으니, 고른 지문이 바로 보이도록 맨 위로 */
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); }
+    catch(e){ try { window.scrollTo(0, 0); } catch(e2){} }
+  }
+
+  /* ---------- archive list ---------- */
+  function rowFor(p){
+    var read = isRead(p.id);
+    var isT = (p === todayPassage());
+    var b = el("button", "row" + (read ? " is-read" : ""));
+    b.type = "button";
+    b.appendChild(el("span", "row-no", pad2(p.no)));
+
+    var body = el("span", "row-body");
+    body.appendChild(el("span", "row-title", p.title));
+    body.appendChild(el("span", "row-meta", p.cat + " · " + p.chars + "자"));
+    b.appendChild(body);
+
+    var end = el("span", "row-end");
+    if(read){ var rc = el("span", "row-check"); rc.appendChild(icon("check", 12, 1.7)); end.appendChild(rc); }
+    if(isT) end.appendChild(el("span", "row-today", "오늘"));
+    var go = el("span", "row-go");
+    go.appendChild(icon("chevron", 12, 1.3));
+    end.appendChild(go);
+    b.appendChild(end);
+
+    b.setAttribute("aria-label", p.title + (read ? ", 읽음" : "") + (isT ? ", 오늘의 지문" : ""));
+    b.addEventListener("click", function(){
+      if(p === todayPassage()) showToday();
+      else showPassage(p);
+    });
+    return b;
+  }
+  function renderArchive(){
+    var n = readCount();
+    archCount.textContent = TOTAL + "편";
+    archProgress.textContent = n + " / " + TOTAL;
+    archBar.style.width = Math.round(n / TOTAL * 100) + "%";
+    archBody.textContent = "";
+    var list = el("div", "rows");
+    for(var i = 0; i < TOTAL; i++) list.appendChild(rowFor(PASSAGES[i]));
+    archBody.appendChild(list);
+  }
+  archToggle.addEventListener("click", function(){
+    var willOpen = archBody.hidden;
+    archBody.hidden = !willOpen;
+    archToggle.classList.toggle("open", willOpen);
+    archToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+  });
+
+  /* ---------- vocab sheet ---------- */
+  function openVocab(p, vi){
+    var v = p.vocab[vi];
+    var sp = splitWord(v.display);
+    sheetCard.textContent = "";
+
+    var top = el("div", "sheet-top");
+    top.appendChild(el("span", "sheet-kicker", p.title + " · 어휘 " + (vi + 1) + " / " + p.vocab.length));
+    var x = el("button", "sheet-x");
+    x.type = "button";
+    x.setAttribute("aria-label", "닫기");
+    x.appendChild(icon("cross", 15, 1.4));
+    x.addEventListener("click", closeSheet);
+    top.appendChild(x);
+    sheetCard.appendChild(top);
+
+    var wl = el("div", "sheet-word");
+    wl.appendChild(el("span", "sw-h", sp.word));
+    if(sp.reading) wl.appendChild(el("span", "sw-k", sp.reading));
+    sheetCard.appendChild(wl);
+
+    var hj = el("div", "sheet-hj");
+    for(var i = 0; i < v.hanja.length; i++){
+      var c = el("span", "hj");
+      c.appendChild(el("b", "hj-c", v.hanja[i][0]));
+      c.appendChild(el("i", "hj-r", v.hanja[i][1]));
+      hj.appendChild(c);
+    }
+    sheetCard.appendChild(hj);
+
+    sheetCard.appendChild(el("p", "sheet-mean", v.mean));
+
+    var it = el("p", "sheet-in");
+    it.appendChild(el("span", "si-k", "지문 속에서"));
+    it.appendChild(document.createTextNode(v.intext));
+    sheetCard.appendChild(it);
+
+    sheetWrap.hidden = false;
+    sheetWrap.classList.add("on");
+  }
+  function closeSheet(){
+    sheetWrap.classList.remove("on");
+    sheetWrap.hidden = true;
+  }
+  sheetBg.addEventListener("click", closeSheet);
+  document.addEventListener("keydown", function(e){
+    if(e && e.key === "Escape" && !sheetWrap.hidden) closeSheet();
+  });
+
+  /* ---------- start ---------- */
+  footDate.textContent = (new Date().getFullYear()) + "년 " + (new Date().getMonth() + 1) + "월 " + (new Date().getDate()) + "일";
+  archChev.appendChild(icon("chevron", 13, 1.4));
+  renderStreak();
+  renderWeek();
+  renderArchive();
+  showToday();
+})();
+</script>
+<script>
+/*CORE-START*/
+var Core = (function(){
+  'use strict';
+
+  /* ---------- number helpers ---------- */
+  function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a||1; }
+  function lcm(a,b){ return Math.abs(a)/gcd(a,b)*Math.abs(b); }
+  function R(n,d){ if(!d) return null; if(d<0){ n=-n; d=-d; } var g=gcd(n,d); return {n:n/g, d:d/g}; }
+  function rAdd(a,b){ return R(a.n*b.d + b.n*a.d, a.d*b.d); }
+  function rSub(a,b){ return R(a.n*b.d - b.n*a.d, a.d*b.d); }
+  function rMul(a,b){ return R(a.n*b.n, a.d*b.d); }
+  function rDiv(a,b){ return b.n===0 ? null : R(a.n*b.d, a.d*b.n); }
+  function same(a,b){ return !!a && !!b && a.n*b.d === b.n*a.d; }
+  function mn(x){ return String(x).replace(/-/g,'\u2212'); }
+  function fr(n,d){ return '<span class="fr"><span class="a">'+mn(n)+'</span><span class="b">'+mn(d)+'</span></span>'; }
+  function rH(r){ return r.d===1 ? mn(r.n) : fr(r.n, r.d); }
+  function n_(x){ return '<span class="n">'+x+'</span>'; }
+  function money(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function decOf(r){
+    var d=r.d, e2=0, e5=0;
+    while(d%2===0){ d/=2; e2++; }
+    while(d%5===0){ d/=5; e5++; }
+    if(d!==1) return null;
+    var k = Math.max(e2,e5);
+    var v = Math.abs(r.n) * Math.pow(10,k) / r.d;
+    var s = String(Math.round(v));
+    if(k>0){
+      while(s.length <= k) s = '0'+s;
+      s = s.slice(0, s.length-k) + '.' + s.slice(s.length-k);
+    }
+    return (r.n<0?'-':'') + s;
+  }
+  /* a number's last digit decides the particle: 2·4·5·9 (이·사·오·구) have no final consonant */
+  function pJong(n){ var d=Math.abs(n)%10; return !(d===2||d===4||d===5||d===9); }
+  function jo(n, withJ, noJ){ return pJong(n) ? withJ : noJ; }
+  function ro(n){
+    var d=Math.abs(n)%10;
+    return (d===2||d===4||d===5||d===9||d===1||d===7||d===8) ? '로' : '으로';
+  }
+  /* particle after a Korean noun: does its last syllable have a final consonant? */
+  function josaKo(w, a, b){
+    var ch=w.charCodeAt(w.length-1);
+    if(ch<0xAC00 || ch>0xD7A3) return b;
+    return ((ch-0xAC00)%28===0) ? b : a;
+  }
+  function improper(r){
+    if(r.d===1 || Math.abs(r.n) < r.d || r.n%r.d===0) return '';
+    var whole=Math.floor(Math.abs(r.n)/r.d), rem=Math.abs(r.n)%r.d;
+    return '대분수로 나타내면 '+n_(whole)+'과 '+fr(rem,r.d)+' 입니다.';
+  }
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function pickFrac(dmin,dmax){
+    for(var i=0;i<80;i++){
+      var d=rand(dmin,dmax), n=rand(1,d-1);
+      if(gcd(n,d)===1) return {n:n,d:d};
+    }
+    return {n:1,d:2};
+  }
+  function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  var X = '<i class="v">x</i>';
+
+  function mk(tk,tid,q,ans,unit,steps,disp){
+    var shown = disp || rH(ans);
+    if(unit==='원' && ans.d===1) shown = money(ans.n);
+    return { typeKey:tk, topicId:tid, q:q, ans:ans, ansH:shown, ansT:(ans.d===1?String(ans.n):ans.n+'/'+ans.d), unit:unit||'', steps:steps };
+  }
+
+  /* ================= ① 분수 · 소수 ================= */
+  function gFracAdd(){
+    var f1=pickFrac(2,9), f2=pickFrac(2,9);
+    var d1=f1.d, n1=f1.n, d2=f2.d, n2=f2.n;
+    var L=lcm(d1,d2), k1=L/d1, k2=L/d2, top=n1*k1+n2*k2;
+    var ans=R(top,L), g=gcd(top,L);
+    var steps=['분모 '+d1+jo(d1,'과','와')+' '+d2+'의 최소공배수 '+L+ro(L)+' 통분해요.',
+      fr(n1,d1)+' = '+fr(n1*k1,L)+', '+fr(n2,d2)+' = '+fr(n2*k2,L),
+      fr(n1*k1,L)+' + '+fr(n2*k2,L)+' = '+fr(top,L)];
+    if(g>1) steps.push('분자와 분모를 '+g+ro(g)+' 약분하면 '+rH(ans)+' 이에요.');
+    else steps.push('더 약분되지 않으니 답은 '+rH(ans)+' 입니다.');
+    var im=improper(ans);
+    if(im) steps.push(im);
+    return mk('frac_add','fraction', fr(n1,d1)+' + '+fr(n2,d2)+' = ?', ans, '', steps);
+  }
+
+  function gFracSub(){
+    var x=null, y=null;
+    for(var i=0;i<80;i++){
+      var f1=pickFrac(2,9), f2=pickFrac(2,9);
+      var a=R(f1.n,f1.d), b=R(f2.n,f2.d);
+      if(a.n*b.d > b.n*a.d){ x=a; y=b; break; }
+    }
+    if(!x){ x=R(3,4); y=R(1,4); }
+    var L=lcm(x.d,y.d), kx=L/x.d, ky=L/y.d, top=x.n*kx - y.n*ky;
+    var ans=R(top,L), g=gcd(top,L);
+    var steps=['분모 '+x.d+jo(x.d,'과','와')+' '+y.d+jo(y.d,'을','를')+' '+L+ro(L)+' 통분해요.',
+      fr(x.n*kx,L)+' − '+fr(y.n*ky,L)+' = '+fr(top,L)];
+    if(g>1) steps.push('분자와 분모를 '+g+ro(g)+' 약분하면 '+rH(ans)+' 이에요.');
+    else steps.push('답은 '+rH(ans)+' 입니다.');
+    var im2=improper(ans);
+    if(im2) steps.push(im2);
+    return mk('frac_sub','fraction', fr(x.n,x.d)+' − '+fr(y.n,y.d)+' = ?', ans, '', steps);
+  }
+
+  function gFracMul(){
+    var f1=pickFrac(2,9), f2=pickFrac(2,9);
+    var d1=f1.d, n1=f1.n, d2=f2.d, n2=f2.n;
+    var top=n1*n2, bot=d1*d2, ans=R(top,bot), g=gcd(top,bot);
+    var steps=['분자끼리, 분모끼리 곱해요.',
+      fr(n1,d1)+' × '+fr(n2,d2)+' = '+fr(top,bot)];
+    if(g>1) steps.push('분자와 분모를 '+g+ro(g)+' 약분하면 '+rH(ans)+' 이에요.');
+    else steps.push('답은 '+rH(ans)+' 입니다.');
+    return mk('frac_mul','fraction', fr(n1,d1)+' × '+fr(n2,d2)+' = ?', ans, '', steps);
+  }
+
+  function gFracDiv(){
+    var f1=pickFrac(2,9), f2=pickFrac(2,9);
+    var d1=f1.d, n1=f1.n, d2=f2.d, n2=f2.n;
+    var ans=rDiv(R(n1,d1),R(n2,d2));
+    var top=n1*d2, bot=d1*n2, g=gcd(top,bot);
+    var steps=['나눗셈은 나누는 분수를 뒤집어 곱해요.',
+      fr(n1,d1)+' ÷ '+fr(n2,d2)+' = '+fr(n1,d1)+' × '+rH(R(d2,n2)),
+      '= '+fr(top,bot)];
+    if(g>1) steps.push('약분하면 '+rH(ans)+' 이에요.');
+    else steps.push('답은 '+rH(ans)+' 입니다.');
+    return mk('frac_div','fraction', fr(n1,d1)+' ÷ '+fr(n2,d2)+' = ?', ans, '', steps);
+  }
+
+  function gDecAdd(){
+    var t=rand(11,79), h=rand(15,99);
+    if(t%10===0) t+=1;
+    if(h%10===0) h+=1;
+    var A=R(t,10), B=R(h,100), S=rAdd(A,B);
+    return mk('dec_add','fraction', n_(decOf(A))+' + '+n_(decOf(B))+' = ?', S, '', [
+      '소수점을 맞추어 세로로 계산해요.',
+      '소수점 아래 자릿수가 다르면 0을 채워 맞춰요: '+decOf(A)+' → '+decOf(A)+'0',
+      decOf(A)+' + '+decOf(B)+' = '+decOf(S)], decOf(S));
+  }
+
+  function gDecSub(){
+    var A=null, B=null;
+    for(var i=0;i<40;i++){
+      var t=rand(22,89), h=rand(5,99);
+      if(t%10===0) t+=1;
+      if(h%10===0) h+=1;
+      var a=R(t,10), b=R(h,100);
+      if(a.n*b.d > b.n*a.d){ A=a; B=b; break; }
+    }
+    if(!A){ A=R(35,10); B=R(12,100); }
+    var S=rSub(A,B);
+    return mk('dec_sub','fraction', n_(decOf(A))+' − '+n_(decOf(B))+' = ?', S, '', [
+      '소수점을 맞추어 세로로 계산해요.',
+      '자릿수를 맞추면 '+decOf(A)+'0 − '+decOf(B)+' 입니다.',
+      decOf(A)+' − '+decOf(B)+' = '+decOf(S)], decOf(S));
+  }
+
+  function gDecMul(){
+    var m=rand(1,3);
+    if(m===1){
+      var a=rand(2,9), b=rand(2,9);
+      var A=R(a,10), B=R(b,10), S=rMul(A,B);
+      return mk('dec_mul','fraction', n_('0.'+a)+' × '+n_('0.'+b)+' = ?', S, '', [
+        '분수로 바꾸면 '+fr(a,10)+' × '+fr(b,10),
+        '분자끼리, 분모끼리 곱하면 '+fr(a*b,100)+' = '+decOf(S),
+        '소수점 아래 자릿수는 1+1=2, 오른쪽에서 두 칸 옮겨요.'], decOf(S));
+    }
+    if(m===2){
+      var a2=rand(2,9), b2=rand(3,9);
+      var S2=R(a2*b2,10);
+      return mk('dec_mul','fraction', n_('0.'+a2)+' × '+n_(b2)+' = ?', S2, '', [
+        '0.'+a2+jo(a2,'은','는')+' '+fr(a2,10)+' 과 같아요.',
+        fr(a2,10)+' × '+b2+' = '+fr(a2*b2,10)+' = '+decOf(S2),
+        '분모가 10이니 소수점 아래 한 자리예요.'], decOf(S2));
+    }
+    var h=rand(2,19)*5, b3=rand(2,9);
+    var S3=R(h*b3,100);
+    return mk('dec_mul','fraction', n_(decOf(R(h,100)))+' × '+n_(b3)+' = ?', S3, '', [
+      '분수로 바꾸면 '+fr(h,100)+' × '+b3,
+      '= '+fr(h*b3,100)+' = '+decOf(S3),
+      '분모가 100이니 소수점 아래 두 자리예요.'], decOf(S3));
+  }
+
+  function gDecDiv(){
+    var b=rand(2,9), q=rand(2,12);
+    if(rand(1,2)===1){
+      var A=R(q*b,10), B=R(b,10);
+      return mk('dec_div','fraction', n_(decOf(A))+' ÷ '+n_('0.'+b)+' = ?', R(q,1), '', [
+        '나누는 수 0.'+b+jo(b,'을','를')+' 10배 해서 '+b+ro(b)+' 만들어요.',
+        '나뉘는 수도 똑같이 10배: '+decOf(A)+' → '+(q*b),
+        (q*b)+' ÷ '+b+' = '+q]);
+    }
+    var h=pick([25,50,75,125,150,175,200,225]), q2=rand(2,9);
+    var A2=R(q2*h,100), B2=R(h,100);
+    return mk('dec_div','fraction', n_(decOf(A2))+' ÷ '+n_(decOf(B2))+' = ?', R(q2,1), '', [
+      '나누는 수가 소수면, 두 수에 같은 수를 곱해 정수로 바꿔 계산해요.',
+      '두 수에 100을 곱해 정수로 만들어요: '+(q2*h)+' ÷ '+h,
+      (q2*h)+' ÷ '+h+' = '+q2]);
+  }
+
+  function gFracDecMix(){
+    var c=pick([{n:1,d:2},{n:1,d:4},{n:3,d:4},{n:1,d:5},{n:2,d:5},{n:3,d:5},{n:1,d:8},{n:3,d:8},{n:5,d:8}]);
+    var t=rand(1,9);
+    var A=R(c.n,c.d), B=R(t,10), S=rAdd(A,B);
+    return mk('frac_dec','fraction', fr(c.n,c.d)+' + '+n_(decOf(B))+' = ?', S, '', [
+      '분수를 소수로 바꾸면 '+fr(c.n,c.d)+' = '+decOf(A),
+      decOf(A)+' + '+decOf(B)+' = '+decOf(S),
+      '분수로 계산하면 '+fr(c.n,c.d)+' + '+rH(R(t,10))+' = '+rH(S)+' 입니다.'], decOf(S));
+  }
+
+  /* ================= ② 비와 백분율 ================= */
+  function gRatioScale(){
+    var a=rand(2,7), b=rand(2,9);
+    if(b===a) b=a+1;
+    var k=rand(2,6);
+    return mk('ratio_scale','ratio', n_(a)+' : '+n_(b)+' = '+n_(a*k)+' : ?', R(b*k,1), '', [
+      '전항이 '+a+'에서 '+(a*k)+ro(a*k)+' '+k+'배가 되었어요.',
+      '후항도 똑같이 '+k+'배: '+b+' × '+k+' = '+(b*k)]);
+  }
+
+  function gRatioRate(){
+    var total=25, part=10, r=R(10,25), ds='0.4';
+    for(var i=0;i<60;i++){
+      total=pick([10,20,25,40,50]);
+      part=rand(1,total-1);
+      r=R(part,total);
+      ds=decOf(r);
+      if(ds) break;
+    }
+    return mk('ratio_rate','ratio',
+      '전체 '+n_(total)+'명 중 '+n_(part)+'명이 안경을 써요. 비율은?', r, '', [
+      '비율 = 비교하는 양 ÷ 기준량',
+      part+' ÷ '+total+' = '+ds,
+      '분수로는 '+fr(r.n,r.d)+', 소수로는 '+ds+' 입니다.'], ds);
+  }
+
+  function gPercentOf(){
+    var base=pick([40,60,80,120,160,200,240,500]);
+    var pct=pick([5,10,15,20,25,30,40,50,75]);
+    var v=base*pct/100;
+    return mk('percent_of','ratio', n_(base)+'의 '+n_(pct)+'%는?', R(v,1), '', [
+      pct+'%는 '+fr(pct,100)+' 과 같아요.',
+      base+' × '+pct+' ÷ 100 = '+v,
+      '즉 '+base+'의 '+pct+'%는 '+v+' 입니다.']);
+  }
+
+  function gPercentWhich(){
+    var b=pick([20,40,80,200]);
+    var pct=pick([10,20,25,40,50,75,80]);
+    var a=b*pct/100;
+    var r=R(a,b);
+    return mk('percent_which','ratio', n_(a)+jo(a,'은','는')+' '+n_(b)+'의 몇 %?', R(pct,1), '%', [
+      '비율 = '+a+' ÷ '+b+' = '+decOf(r),
+      '백분율 = 비율 × 100 = '+pct+'%',
+      '기준량 '+b+jo(b,'을','를')+' 100으로 보면 '+a+jo(a,'은','는')+' '+pct+'입니다.']);
+  }
+
+  function gPercentSale(){
+    var price=pick([4000,6000,8000,12000,15000,20000,25000]);
+    var item=pick(['운동화','가방','이어폰','문제집','자전거']);
+    var disc=pick([10,20,25,30,50]);
+    var off=price*disc/100, sale=price-off;
+    return mk('percent_sale','ratio',
+      n_(money(price))+'원짜리 '+item+josaKo(item,'을','를')+' '+n_(disc)+'% 할인하면?', R(sale,1), '원', [
+      '할인액 = '+money(price)+' × '+disc+'/100 = '+money(off)+'원',
+      money(price)+' − '+money(off)+' = '+money(sale)+'원',
+      '할인 후 가격은 원래 가격의 '+(100-disc)+'% 예요.']);
+  }
+
+  /* ================= ③ 정수와 음수 ================= */
+  function gIntAbs(){
+    var f=rand(1,3);
+    if(f===1){
+      var a=rand(3,12), b=rand(1,9);
+      return mk('int_abs','integer', '|'+mn(-a)+'| + '+n_(b)+' = ?', R(a+b,1), '', [
+        '절댓값은 0에서 떨어진 거리라 항상 0보다 크거나 같아요.',
+        '|'+mn(-a)+'| = '+a+' 입니다. '+a+' + '+b+' = '+(a+b)]);
+    }
+    if(f===2){
+      var a2=rand(5,12), b2=rand(1,a2-1);
+      return mk('int_abs','integer', '|'+mn(-a2)+'| − '+n_(b2)+' = ?', R(a2-b2,1), '', [
+        '|'+mn(-a2)+'| = '+a2,
+        a2+' − '+b2+' = '+(a2-b2)]);
+    }
+    var a3=rand(3,9), b3=rand(1,9);
+    return mk('int_abs','integer', '|'+mn(-a3)+'| + |'+mn(-b3)+'| = ?', R(a3+b3,1), '', [
+      '|'+mn(-a3)+'| = '+a3+', |'+mn(-b3)+'| = '+b3,
+      a3+' + '+b3+' = '+(a3+b3)]);
+  }
+
+  function gIntAdd(){
+    var f=pick(['np','pn','nn','pp']);
+    var a=rand(2,9), b=rand(2,9);
+    if(f==='np' && a===b) b=a+1;
+    if(f==='np'){
+      return mk('int_add','integer', '('+mn(-a)+') + '+n_(b)+' = ?', R(b-a,1), '', [
+        '수직선에서 '+mn(-a)+'에서 오른쪽으로 '+b+'칸 가요.',
+        '→ '+mn(b-a)]);
+    }
+    if(f==='pn'){
+      return mk('int_add','integer', n_(a)+' + ('+mn(-b)+') = ?', R(a-b,1), '', [
+        '수직선에서 '+a+'에서 왼쪽으로 '+b+'칸 가요.',
+        '→ '+mn(a-b)]);
+    }
+    if(f==='nn'){
+      return mk('int_add','integer', '('+mn(-a)+') + ('+mn(-b)+') = ?', R(-(a+b),1), '', [
+        '왼쪽으로 가는 것을 두 번 하니 더 왼쪽으로 가요.',
+        '−('+a+' + '+b+') = '+mn(-(a+b))]);
+    }
+    return mk('int_add','integer', n_(a)+' + '+n_(b)+' = ?', R(a+b,1), '', [
+      '둘 다 양수라 그냥 더해요.', a+' + '+b+' = '+(a+b)]);
+  }
+
+  function gIntSub(){
+    var f=pick(['nn','np','pn','pp']);
+    var a=rand(2,9), b=rand(2,9);
+    if(f==='np'){
+      return mk('int_sub','integer', '('+mn(-a)+') − '+n_(b)+' = ?', R(-(a+b),1), '', [
+        '뺄셈은 빼는 수의 부호를 바꿔 더해요: ('+mn(-a)+') + ('+mn(-b)+')',
+        '= '+mn(-(a+b))]);
+    }
+    if(f==='nn'){
+      return mk('int_sub','integer', '('+mn(-a)+') − ('+mn(-b)+') = ?', R(b-a,1), '', [
+        '빼는 수의 부호를 바꿔 더해요: ('+mn(-a)+') + '+b,
+        '= '+mn(b-a)]);
+    }
+    if(f==='pn'){
+      return mk('int_sub','integer', n_(a)+' − '+n_(b)+' = ?', R(a-b,1), '', [
+        '수직선에서 '+a+'에서 왼쪽으로 '+b+'칸 가요.',
+        '→ '+mn(a-b)]);
+    }
+    return mk('int_sub','integer', n_(a)+' − ('+mn(-b)+') = ?', R(a+b,1), '', [
+      '빼는 수의 부호를 바꿔 더해요: '+a+' + '+b,
+      '= '+(a+b)]);
+  }
+
+  function gIntLine(){
+    var f=rand(1,3), a=rand(3,12), b=rand(1,8);
+    if(f===1) return mk('int_line','integer', mn(-a)+'보다 '+n_(b)+' 큰 수는?', R(b-a,1), '', [
+      '큰 수는 수직선에서 오른쪽으로 가요.',
+      mn(-a)+'에서 오른쪽으로 '+b+'칸 → '+mn(b-a)]);
+    if(f===2) return mk('int_line','integer', mn(-a)+'보다 '+n_(b)+' 작은 수는?', R(-(a+b),1), '', [
+      '작은 수는 수직선에서 왼쪽으로 가요.',
+      mn(-a)+'에서 왼쪽으로 '+b+'칸 → '+mn(-(a+b))]);
+    var c=rand(2,9);
+    return mk('int_line','integer', '수직선에서 0부터 왼쪽으로 '+n_(c)+'칸 간 수는?', R(-c,1), '', [
+      '0보다 왼쪽에 있는 수는 음수예요.',
+      '왼쪽으로 '+c+'칸 → '+mn(-c)]);
+  }
+
+  function gIntCmp(){
+    var a=rand(2,12), b=rand(2,12);
+    if(a===b) b=a+1;
+    var hi=-(Math.min(a,b));
+    return mk('int_cmp','integer', mn(-a)+jo(a,'과','와')+' '+mn(-b)+' 중 더 큰 수는?', R(hi,1), '', [
+      '음수는 0에서 멀수록 더 작아요.',
+      '0에서 가까운 쪽이 더 커요. 수직선에서 오른쪽에 있는 '+mn(hi)+jo(Math.abs(hi),'이','가')+' 더 큽니다.']);
+  }
+
+  /* ================= ④ 문자와 식 ================= */
+  function gEqSolve(){
+    var f=rand(1,6);
+    if(f===1){
+      var b=rand(2,9), c=rand(b+1,b+12);
+      return mk('eq_solve','algebra', X+' + '+n_(b)+' = '+n_(c)+'일 때, '+X+'는?', R(c-b,1), '', [
+        '양변에서 '+b+jo(b,'을','를')+' 빼요.',
+        X+' = '+c+' − '+b+' = '+(c-b)]);
+    }
+    if(f===2){
+      var b2=rand(2,9), c2=rand(2,20);
+      return mk('eq_solve','algebra', X+' − '+n_(b2)+' = '+n_(c2)+'일 때, '+X+'는?', R(c2+b2,1), '', [
+        '양변에 '+b2+jo(b2,'을','를')+' 더해요.',
+        X+' = '+c2+' + '+b2+' = '+(c2+b2)]);
+    }
+    if(f===3){
+      var a3=rand(2,9), x3=rand(2,9);
+      return mk('eq_solve','algebra', n_(a3)+X+' = '+n_(a3*x3)+'일 때, '+X+'는?', R(x3,1), '', [
+        '양변을 '+a3+ro(a3)+' 나눠요.',
+        X+' = '+(a3*x3)+' ÷ '+a3+' = '+x3]);
+    }
+    if(f===4){
+      var a4=rand(2,6), b4=rand(1,9), x4=rand(2,9);
+      var c4=a4*x4+b4;
+      return mk('eq_solve','algebra', n_(a4)+X+' + '+n_(b4)+' = '+n_(c4)+'일 때, '+X+'는?', R(x4,1), '', [
+        '양변에서 '+b4+jo(b4,'을','를')+' 빼면 '+n_(a4)+X+' = '+(c4-b4),
+        '양변을 '+a4+ro(a4)+' 나누면 '+X+' = '+x4]);
+    }
+    if(f===5){
+      var a5=rand(2,6), b5=rand(1,9), x5=rand(2,9);
+      var c5=a5*x5-b5;
+      return mk('eq_solve','algebra', n_(a5)+X+' − '+n_(b5)+' = '+n_(c5)+'일 때, '+X+'는?', R(x5,1), '', [
+        '양변에 '+b5+jo(b5,'을','를')+' 더하면 '+n_(a5)+X+' = '+(c5+b5),
+        '양변을 '+a5+ro(a5)+' 나누면 '+X+' = '+x5]);
+    }
+    var a6=rand(2,5), b6=rand(1,6), x6=rand(1,6);
+    var c6=a6*(x6+b6);
+    return mk('eq_solve','algebra', n_(a6)+'('+X+' + '+n_(b6)+') = '+n_(c6)+'일 때, '+X+'는?', R(x6,1), '', [
+      '양변을 '+a6+ro(a6)+' 나누면 '+X+' + '+b6+' = '+(x6+b6),
+      '양변에서 '+b6+jo(b6,'을','를')+' 빼면 '+X+' = '+x6]);
+  }
+
+  function gEqEval(){
+    var a=rand(2,6), x=pick([-1,-2,-3,-4,2,3,4]);
+    var bb=(Math.random()<0.55)? rand(1,9) : -rand(1,9);
+    var v=a*x+bb;
+    var btxt=(bb<0) ? ' − '+n_(Math.abs(bb)) : ' + '+n_(bb);
+    return mk('eq_eval','algebra',
+      X+' = '+n_(mn(x))+'일 때, '+n_(a)+X+btxt+'의 값은?', R(v,1), '', [
+      X+' 자리에 '+mn(x)+jo(Math.abs(x),'을','를')+' 넣어요.',
+      n_(a)+' × ('+mn(x)+') '+(bb<0?'− '+Math.abs(bb):'+ '+bb)+' = '+mn(a*x)+(bb<0?' − ':' + ')+Math.abs(bb),
+      '= '+mn(v)]);
+  }
+
+  function gEqLike(){
+    var a=rand(4,9), b=rand(1,a-1), x=rand(2,9);
+    var c=(a-b)*x;
+    return mk('eq_like','algebra',
+      n_(a)+X+' − '+n_(b)+X+' = '+n_(c)+'일 때, '+X+'는?', R(x,1), '', [
+      X+'가 붙은 항끼리 모아요: ('+a+' − '+b+')'+X+' = '+c,
+      n_(a-b)+X+' = '+c+' 이므로 '+X+' = '+c+' ÷ '+(a-b)+' = '+x]);
+  }
+
+  /* ================= ⑤ 혼합 계산 ================= */
+  function gMixOrder(){
+    var f=rand(1,4);
+    if(f===1){
+      var a=rand(5,20), b=rand(2,6), c=rand(2,6);
+      return mk('mix_order','mixed', n_(a)+' + '+n_(b)+' × '+n_(c)+' = ?', R(a+b*c,1), '', [
+        '곱셈을 먼저 계산해요: '+b+' × '+c+' = '+(b*c),
+        a+' + '+(b*c)+' = '+(a+b*c)]);
+    }
+    if(f===2){
+      var b2=rand(2,6), c2=rand(2,6), a2=rand(b2*c2+1, b2*c2+15);
+      return mk('mix_order','mixed', n_(a2)+' − '+n_(b2)+' × '+n_(c2)+' = ?', R(a2-b2*c2,1), '', [
+        '곱셈을 먼저: '+b2+' × '+c2+' = '+(b2*c2),
+        a2+' − '+(b2*c2)+' = '+(a2-b2*c2)]);
+    }
+    if(f===3){
+      var a3=rand(2,9), b3=rand(2,9), c3=rand(2,6);
+      return mk('mix_order','mixed', n_(a3*b3)+' ÷ '+n_(b3)+' + '+n_(c3)+' = ?', R(a3+c3,1), '', [
+        '나눗셈을 먼저: '+(a3*b3)+' ÷ '+b3+' = '+a3,
+        a3+' + '+c3+' = '+(a3+c3)]);
+    }
+    var b4=rand(2,6), c4=rand(2,6), a4=rand(2,9);
+    return mk('mix_order','mixed', n_(b4)+' × '+n_(c4)+' + '+n_(a4)+' = ?', R(b4*c4+a4,1), '', [
+      '곱셈을 먼저: '+b4+' × '+c4+' = '+(b4*c4),
+      (b4*c4)+' + '+a4+' = '+(b4*c4+a4)]);
+  }
+
+  function gMixParen(){
+    var f=rand(1,4);
+    if(f===1){
+      var a=rand(2,9), b=rand(2,9), c=rand(2,6);
+      return mk('mix_paren','mixed', '('+n_(a)+' + '+n_(b)+') × '+n_(c)+' = ?', R((a+b)*c,1), '', [
+        '괄호 안을 먼저: '+a+' + '+b+' = '+(a+b),
+        (a+b)+' × '+c+' = '+((a+b)*c)]);
+    }
+    if(f===2){
+      var a2=rand(4,12), b2=rand(1,a2-2), c2=rand(2,6);
+      return mk('mix_paren','mixed', '('+n_(a2)+' − '+n_(b2)+') × '+n_(c2)+' = ?', R((a2-b2)*c2,1), '', [
+        '괄호 안을 먼저: '+a2+' − '+b2+' = '+(a2-b2),
+        (a2-b2)+' × '+c2+' = '+((a2-b2)*c2)]);
+    }
+    if(f===3){
+      var c3=rand(2,6), q3=rand(2,9);
+      var b3=rand(1, Math.max(1, q3*c3-1));
+      var a3=q3*c3-b3;
+      var sum3=a3+b3;
+      var qtxt=b3>0 ? '('+n_(a3)+' + '+n_(b3)+')' : '('+n_(a3)+')';
+      return mk('mix_paren','mixed', qtxt+' ÷ '+n_(c3)+' = ?', R(q3,1), '', [
+        '괄호 안을 먼저: '+a3+(b3>0?' + '+b3:'')+' = '+sum3,
+        sum3+' ÷ '+c3+' = '+q3]);
+    }
+    var a4=rand(2,9), b4=rand(2,9), c4=rand(2,9);
+    return mk('mix_paren','mixed', n_(a4)+' × ('+n_(b4)+' + '+n_(c4)+') = ?', R(a4*(b4+c4),1), '', [
+      '괄호 안을 먼저: '+b4+' + '+c4+' = '+(b4+c4),
+      a4+' × '+(b4+c4)+' = '+(a4*(b4+c4))]);
+  }
+
+  function gMixPow(){
+    var f=rand(1,3);
+    if(f===1){
+      var a=rand(2,4), b=rand(2,5), c=rand(2,5), p=a*a;
+      return mk('mix_pow','mixed', n_(a)+'<sup>2</sup> + '+n_(b)+' × '+n_(c)+' = ?', R(p+b*c,1), '', [
+        '거듭제곱 먼저: '+a+'<sup>2</sup> = '+a+' × '+a+' = '+p,
+        '곱셈 다음: '+b+' × '+c+' = '+(b*c),
+        p+' + '+(b*c)+' = '+(p+b*c)]);
+    }
+    if(f===2){
+      var a2=rand(2,3), p2=a2*a2*a2;
+      var b2=rand(3,Math.max(3,p2-1));
+      return mk('mix_pow','mixed', n_(a2)+'<sup>3</sup> − '+n_(b2)+' = ?', R(p2-b2,1), '', [
+        a2+'<sup>3</sup> = '+a2+' × '+a2+' × '+a2+' = '+p2,
+        p2+' − '+b2+' = '+(p2-b2)]);
+    }
+    var a3=rand(1,4), b3=rand(1,6), s3=a3+b3, p3=s3*s3;
+    var c3=2;
+    for(var i=0;i<20;i++){
+      var cand=rand(2,6);
+      if(p3 % cand === 0){ c3=cand; break; }
+    }
+    return mk('mix_pow','mixed', '('+n_(a3)+' + '+n_(b3)+')<sup>2</sup> ÷ '+n_(c3)+' = ?', R(p3/c3,1), '', [
+      '괄호 안을 먼저: '+a3+' + '+b3+' = '+s3,
+      s3+'<sup>2</sup> = '+s3+' × '+s3+' = '+p3,
+      p3+' ÷ '+c3+' = '+(p3/c3)]);
+  }
+
+  function gMixFrac(){
+    var d1=pick([2,3,4]), d2=pick([2,3,4]);
+    var n1=rand(1,d1-1), n2=rand(1,d2-1);
+    var L=lcm(d1,d2), m=L*pick([1,2,3]);
+    var inner=rAdd(R(n1,d1),R(n2,d2));
+    var S=rMul(inner,R(m,1));
+    return mk('mix_frac','mixed', '('+fr(n1,d1)+' + '+fr(n2,d2)+') × '+n_(m)+' = ?', S, '', [
+      '괄호 안부터: '+fr(n1,d1)+' + '+fr(n2,d2)+' = '+rH(inner),
+      '그 값에 '+m+jo(m,'을','를')+' 곱해요: '+rH(inner)+' × '+m+' = '+rH(S)]);
+  }
+
+  /* ---------- topics ---------- */
+  var TOPICS=[
+    {id:'fraction', num:'①', name:'분수·소수', gens:[gFracAdd,gFracSub,gFracMul,gFracDiv,gDecAdd,gDecSub,gDecMul,gDecDiv,gFracDecMix]},
+    {id:'ratio',    num:'②', name:'비와 백분율', gens:[gRatioScale,gRatioRate,gPercentOf,gPercentWhich,gPercentSale]},
+    {id:'integer',  num:'③', name:'정수와 음수', gens:[gIntAbs,gIntAdd,gIntSub,gIntLine,gIntCmp]},
+    {id:'algebra',  num:'④', name:'문자와 식', gens:[gEqSolve,gEqEval,gEqLike]},
+    {id:'mixed',    num:'⑤', name:'혼합 계산', gens:[gMixOrder,gMixParen,gMixPow,gMixFrac]}
+  ];
+  var TOPIC_BY_ID={};
+  for(var ti=0; ti<TOPICS.length; ti++) TOPIC_BY_ID[TOPICS[ti].id]=TOPICS[ti];
+
+  function genFor(topicId, avoid){
+    var t = (topicId==='mix' || !TOPIC_BY_ID[topicId]) ? pick(TOPICS) : TOPIC_BY_ID[topicId];
+    var q=null;
+    for(var i=0;i<8;i++){
+      q = t.gens[Math.floor(Math.random()*t.gens.length)]();
+      if(!avoid || !avoid[q.q]) return q;
+    }
+    return q;
+  }
+
+  function buildSprint(topicId, n){
+    var out=[], seen={};
+    if(topicId==='mix'){
+      var per=Math.floor(n/5), pool=[];
+      for(var i=0;i<TOPICS.length;i++){ for(var j=0;j<per;j++) pool.push(TOPICS[i].id); }
+      while(pool.length<n) pool.push(pick(TOPICS).id);
+      pool=shuffle(pool);
+      for(var k=0;k<pool.length;k++){
+        var q=genFor(pool[k], seen);
+        seen[q.q]=1;
+        out.push(q);
+      }
+    } else {
+      for(var m=0;m<n;m++){
+        var q2=genFor(topicId, seen);
+        seen[q2.q]=1;
+        out.push(q2);
+      }
+    }
+    return out;
+  }
+
+  /* ---------- answer parsing ---------- */
+  function parseAns(s){
+    if(s===null || s===undefined) return null;
+    s=String(s).replace(/[\s,]/g,'').replace(/\u2212/g,'-').replace(/%/g,'').replace(/원/g,'');
+    s=s.replace(/[^0-9.\-/]/g,'');
+    if(!s) return null;
+    var m=s.match(/^(-?\d+)\/(-?\d+)$/);
+    if(m){
+      var dd=parseInt(m[2],10);
+      if(!dd) return null;
+      return R(parseInt(m[1],10), dd);
+    }
+    if(!/^-?\d+(\.\d+)?$/.test(s)) return null;
+    var dot=s.indexOf('.');
+    if(dot>=0){
+      var neg=s.charAt(0)==='-';
+      var t=s.replace('-','');
+      var p=t.split('.');
+      var k=p[1].length;
+      var val=(parseInt(p[0]||'0',10))*Math.pow(10,k)+parseInt(p[1],10);
+      return R(neg?-val:val, Math.pow(10,k));
+    }
+    return R(parseInt(s,10),1);
+  }
+
+  return {
+    TOPICS:TOPICS, TOPIC_BY_ID:TOPIC_BY_ID,
+    genFor:genFor, buildSprint:buildSprint,
+    parseAns:parseAns, same:same,
+    fr:fr, rH:rH, mn:mn, decOf:decOf, money:money, R:R,
+    add:rAdd, sub:rSub, mul:rMul, div:rDiv, gcd:gcd, lcm:lcm
+  };
+})();
+/*CORE-END*/
+
+(function(){
+  'use strict';
+  var C = Core;
+  function $(id){ return document.getElementById(id); }
+  function pad2(n){ return (n<10?'0':'')+n; }
+
+  /* ---------- storage ---------- */
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function lsKeys(prefix){
+    var out=[];
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k && k.indexOf(prefix)===0) out.push(k);
+      }
+    }catch(e){}
+    return out;
+  }
+  function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function ssSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+
+  function dateKey(d){
+    d=d||new Date();
+    return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+  }
+  function mmss(ms){
+    var s=Math.max(0,Math.round(ms/1000));
+    return pad2(Math.floor(s/60))+':'+pad2(s%60);
+  }
+  function dayRec(dk){
+    var raw=lsGet('ms.day.'+dk);
+    if(!raw) return null;
+    try{ return JSON.parse(raw); }catch(e){ return null; }
+  }
+  function streakDays(){
+    var n=0, d=new Date();
+    var t0=dayRec(dateKey(d));
+    if(!t0 || !t0.sets) d.setDate(d.getDate()-1);
+    for(var i=0;i<400;i++){
+      var r=dayRec(dateKey(d));
+      if(r && r.sets>0){ n++; d.setDate(d.getDate()-1); }
+      else break;
+    }
+    return n;
+  }
+  function bestTen(){
+    var best=null;
+    var keys=lsKeys('ms.day.');
+    for(var i=0;i<keys.length;i++){
+      var r=null;
+      try{ r=JSON.parse(lsGet(keys[i])); }catch(e){}
+      if(r && r.bestMs && (best===null || r.bestMs<best.ms)){
+        best={ms:r.bestMs, date:keys[i].slice(7)};
+      }
+    }
+    return best;
+  }
+  function wrongList(){
+    var out=[];
+    var keys=lsKeys('ms.wrong.');
+    for(var i=0;i<keys.length;i++){
+      var it=null;
+      try{ it=JSON.parse(lsGet(keys[i])); }catch(e){}
+      if(it && it.q) out.push(it);
+    }
+    out.sort(function(a,b){ return (b.last||0)-(a.last||0); });
+    return out;
+  }
+  function saveWrong(q){
+    var key='ms.wrong.'+q.typeKey;
+    var prev=null;
+    try{ prev=JSON.parse(lsGet(key)); }catch(e){}
+    var it={
+      typeKey:q.typeKey, topicId:q.topicId, q:q.q,
+      ansN:q.ans.n, ansD:q.ans.d, ansH:q.ansH, unit:q.unit||'',
+      steps:q.steps, hits:(prev&&prev.hits?prev.hits+1:1), last:Date.now()
+    };
+    lsSet(key, JSON.stringify(it));
+    trimWrong();
+  }
+  function trimWrong(){
+    var items=wrongList();
+    for(var i=60;i<items.length;i++) lsDel('ms.wrong.'+items[i].typeKey);
+  }
+  function clearWrong(tk){ lsDel('ms.wrong.'+tk); }
+  function trimSprints(){
+    var keys=lsKeys('ms.spr.');
+    if(keys.length<=80) return;
+    keys.sort();
+    for(var i=0;i<keys.length-80;i++) lsDel(keys[i]);
+  }
+
+  /* ---------- screen ---------- */
+  function show(name){
+    $('scr-home').hidden   = name!=='home';
+    $('scr-sprint').hidden = name!=='sprint';
+    $('scr-result').hidden = name!=='result';
+    document.body.classList.toggle('drill', name==='sprint');
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- home ---------- */
+  var TOPIC_LABEL={mix:'전체 혼합', fraction:'분수·소수', ratio:'비와 백분율', integer:'정수와 음수', algebra:'문자와 식', mixed:'혼합 계산'};
+
+  function buildChips(){
+    var items=[{id:'mix', name:'전체 혼합'}];
+    for(var i=0;i<C.TOPICS.length;i++) items.push({id:C.TOPICS[i].id, name:C.TOPICS[i].name});
+    var html='';
+    for(var j=0;j<items.length;j++){
+      html+='<button class="chip tap" data-topic="'+items[j].id+'" aria-pressed="false">'+items[j].name+'</button>';
+    }
+    $('topic-chips').innerHTML=html;
+  }
+
+  function paintChoices(){
+    var segs=$('fmt-seg').children;
+    for(var i=0;i<segs.length;i++){
+      var on=segs[i].getAttribute('data-fmt')===S.fmt;
+      segs[i].classList.toggle('on', on);
+      segs[i].setAttribute('aria-pressed', on?'true':'false');
+    }
+    var chips=$('topic-chips').children;
+    for(var j=0;j<chips.length;j++){
+      var ton=chips[j].getAttribute('data-topic')===S.topic;
+      chips[j].classList.toggle('on', ton);
+      chips[j].setAttribute('aria-pressed', ton?'true':'false');
+    }
+    $('start-sub').textContent=TOPIC_LABEL[S.topic]+' · '+(S.fmt==='ten'?'10문제':'5분');
+  }
+
+  function weekDone(now){
+    var wd=now.getDay(); var back=(wd===0)?6:wd-1;
+    var monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-back);
+    var done=0;
+    for(var i=0;i<7;i++){
+      var d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
+      var r=dayRec(dateKey(d));
+      if(r && r.sets) done++;
+    }
+    return done;
+  }
+
+  function renderHome(){
+    var now=new Date();
+    var dow=['일','월','화','수','목','금','토'];
+    var tl=$('today-line'); if(tl) tl.textContent=(now.getMonth()+1)+'월 '+now.getDate()+'일 '+dow[now.getDay()]+'요일';
+
+    var st=streakDays();
+    $('hero-num').textContent=String(st);
+
+    var today=dayRec(dateKey(now));
+    var sets=(today&&today.sets)?today.sets:0;
+    var ans=(today&&today.ans)?today.ans:0;
+    var acc=ans?Math.round(today.ok/ans*100):null;
+
+    var sub;
+    if(sets) sub='오늘 몫을 마쳤어요';
+    else if(st>0) sub='오늘 풀면 연속 기록이 이어져요';
+    else sub='첫 세트를 풀면 연속 기록이 시작돼요';
+    $('hero-sub').textContent=sub;
+
+    $('st-sets').textContent = sets? sets+'세트' : '—';
+    $('st-sets').classList.toggle('dim', !sets);
+    $('st-sets-sub').textContent = ans? ans+'문제' : '';
+
+    $('st-acc').textContent = acc!==null? acc+'%' : '—';
+    $('st-acc').classList.toggle('dim', acc===null);
+    $('st-acc-sub').textContent = ans? today.ok+'/'+ans : '';
+
+    var best=bestTen();
+    $('st-best').textContent = best? mmss(best.ms) : '—';
+    $('st-best').classList.toggle('dim', !best);
+    if(best && best.date){
+      var bits=best.date.split('-');
+      $('st-best-sub').textContent=parseInt(bits[1],10)+'/'+parseInt(bits[2],10);
+    } else $('st-best-sub').textContent='';
+
+    var pool=wrongList();
+    $('wn-num').textContent=String(pool.length);
+    $('wn-num').classList.toggle('has', pool.length>0);
+    var go=$('wn-go');
+    if(pool.length){
+      var tcount={}, order=[];
+      for(var i=0;i<pool.length;i++){
+        var tid=pool[i].topicId;
+        if(!tcount[tid]){ tcount[tid]=0; order.push(tid); }
+        tcount[tid]++;
+      }
+      var parts=[];
+      for(var k=0;k<order.length;k++) parts.push('<span class="nb">'+(TOPIC_LABEL[order[k]]||order[k])+' '+tcount[order[k]]+'</span>');
+      $('wn-sub').innerHTML=parts.join(' · ');
+      go.disabled=false;
+    } else {
+      $('wn-sub').textContent='틀린 문제가 생기면 여기에 모여요.';
+      go.disabled=true;
+    }
+
+    renderWeek(now);
+    renderRecent();
+    paintChoices();
+  }
+
+  function renderWeek(now){
+    var dow=['월','화','수','목','금','토','일'];
+    var wd=now.getDay(); var back=(wd===0)?6:wd-1;
+    var monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-back);
+    var html='';
+    for(var i=0;i<7;i++){
+      var d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
+      var r=dayRec(dateKey(d));
+      var has=!!(r&&r.sets);
+      var isToday=dateKey(d)===dateKey(now);
+      var future=d.getTime()>now.getTime() && !isToday;
+      var cls='mwd'+(has?' done':'')+(isToday?' today':'')+((future&&!has)?' future':'');
+      html+='<div class="'+cls+'"><span>'+dow[i]+'</span><i></i></div>';
+    }
+    $('week-row').innerHTML=html;
+    var done=weekDone(now);
+    $('week-note').textContent = done? done+'일 연습' : '';
+  }
+
+  function renderRecent(){
+    var keys=lsKeys('ms.spr.');
+    var items=[];
+    for(var i=0;i<keys.length;i++){
+      var r=null;
+      try{ r=JSON.parse(lsGet(keys[i])); }catch(e){}
+      if(r&&r.ts) items.push(r);
+    }
+    items.sort(function(a,b){ return b.ts-a.ts; });
+    items=items.slice(0,6);
+    $('rec-count').textContent = items.length? items.length+'개' : '';
+    if(!items.length){
+      $('rec-list').innerHTML='<li class="rec-empty">아직 기록이 없어요. 첫 세트를 풀어 보세요.</li>';
+      return;
+    }
+    var html='';
+    for(var j=0;j<items.length;j++){
+      var it=items[j];
+      var d=new Date(it.ts);
+      var dk=dateKey(d);
+      var when = dk===dateKey(new Date()) ? '오늘 '+pad2(d.getHours())+':'+pad2(d.getMinutes())
+                : (d.getMonth()+1)+'/'+d.getDate()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+      var name, score;
+      if(it.mode==='retry'){
+        name='오답 복습';
+        score='<b>'+it.ok+'</b>/'+it.n;
+      } else if(it.mode==='five'){
+        name='5분 <em>'+TOPIC_LABEL[it.topic]+'</em>';
+        score='<b>'+it.ok+'</b>/'+it.n;
+      } else {
+        name='10문제 <em>'+TOPIC_LABEL[it.topic]+'</em>';
+        score='<b>'+it.ok+'</b>/'+it.n;
+      }
+      html+='<li class="rec"><span class="rec-when">'+when+'</span>'
+        + '<span class="rec-name">'+name+'</span>'
+        + '<span class="rec-score">'+score+'</span>'
+        + '<span class="rec-time">'+mmss(it.ms)+'</span></li>';
+    }
+    $('rec-list').innerHTML=html;
+  }
+
+  /* ---------- sprint state ---------- */
+  var S={
+    mode:'ten', fmt:'ten', topic:'mix', list:[], idx:0, ans:'', phase:'ask',
+    t0:0, answered:0, ok:0, wrong:[], timer:null, retry:false
+  };
+
+  function cur(){ return S.list[S.idx]; }
+
+  function loadPrefs(){
+    var raw=ssGet('ms.pref');
+    if(raw){
+      try{
+        var p=JSON.parse(raw);
+        if(p && (p.fmt==='ten'||p.fmt==='five')) S.fmt=p.fmt;
+        if(p && p.topic) S.topic=p.topic;
+      }catch(e){}
+    }
+    S.mode=S.fmt;   /* the format chip also picks the sprint format */
+  }
+  function savePrefs(){
+    ssSet('ms.pref', JSON.stringify({fmt:S.mode==='five'?'five':'ten', topic:S.topic}));
+  }
+
+  function fromStored(it){
+    return {
+      typeKey:it.typeKey, topicId:it.topicId, q:it.q,
+      ans:{n:it.ansN, d:it.ansD}, ansH:it.ansH, unit:it.unit||'', steps:it.steps||[], hits:it.hits||1
+    };
+  }
+
+  function start(mode, topic, retryItems){
+    S.mode=mode; S.retry=!!retryItems;
+    if(topic) S.topic=topic;
+    S.wrong=[]; S.ok=0; S.answered=0; S.idx=0; S.ans=''; S.phase='ask';
+    hideQuit();
+    if(S.retry){
+      var pool=retryItems.slice(0,20);
+      for(var i=pool.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+      S.list=pool.map(fromStored);
+    } else {
+      S.list=C.buildSprint(S.topic==='mix'?'mix':S.topic, 10);
+    }
+    S.t0=Date.now();
+    show('sprint');
+    renderQ();
+    startTimer();
+  }
+
+  function paintAns(){
+    var box=$('ans-box'), txt=$('ans-text'), ph=$('ans-ph');
+    var v=S.ans;
+    if(!v){
+      box.classList.add('empty'); txt.hidden=true; ph.hidden=false;
+      return;
+    }
+    box.classList.remove('empty'); txt.hidden=false; ph.hidden=true;
+    var m=v.match(/^(-?\d+)\/(\d+)$/);
+    if(m){
+      txt.innerHTML=C.fr(parseInt(m[1],10), parseInt(m[2],10));
+    } else {
+      txt.textContent=v.replace(/-/g,'\u2212');
+    }
+  }
+
+  function renderQ(){
+    var q=cur();
+    if(!q) return;
+    var t=C.TOPIC_BY_ID[q.topicId]||C.TOPICS[0];
+    $('q-tag').textContent=t.name;
+    var qt=$('q-text');
+    qt.innerHTML=q.q;
+    var plain=(qt.textContent||'').replace(/\s/g,'');
+    qt.classList.toggle('long', plain.length>13 && plain.length<18);
+    qt.classList.toggle('xlong', plain.length>=18);
+    qt.style.animation='none';
+    void qt.offsetWidth;
+    qt.style.animation='';
+    $('ans-unit').textContent=q.unit||'';
+    $('fb').hidden=true;
+    $('scr-sprint').classList.remove('is-fb');
+    $('next-btn').hidden=true;
+    $('pad').hidden=false;
+    document.querySelector('.sprint-side').hidden=false;
+    paintAns();
+    $('ans-box').classList.remove('shake');
+
+    var total = S.list.length;
+    if(S.mode==='five' && !S.retry){
+      $('count').innerHTML='<b>'+S.answered+'</b>문제';
+    } else {
+      $('count').innerHTML='<b>'+(S.idx+1)+'</b>/'+total;
+    }
+    updateBar();
+  }
+
+  function updateBar(){
+    var fill=$('bar-fill');
+    if(S.mode==='five' && !S.retry){
+      var el=Date.now()-S.t0;
+      fill.style.width=Math.min(100,(el/300000)*100)+'%';
+    } else {
+      var total=S.list.length||1;
+      fill.style.width=Math.min(100,(S.idx/total)*100)+'%';
+    }
+  }
+
+  function press(k){
+    if(S.phase!=='ask') return;
+    if(k==='ok'){ submit(); return; }
+    if(k==='back'){ S.ans=S.ans.slice(0,-1); }
+    else {
+      if(S.ans.length>=9) return;
+      if(k==='-' && S.ans.length>0) return;
+      if(k==='.' && (S.ans.indexOf('.')>=0 || S.ans.indexOf('/')>=0)) return;
+      if(k==='/' && (S.ans.indexOf('/')>=0 || S.ans.indexOf('.')>=0)) return;
+      S.ans+=k;
+    }
+    paintAns();
+  }
+
+  function flashInvalid(){
+    var box=$('ans-box');
+    box.classList.remove('shake');
+    void box.offsetWidth;
+    box.classList.add('shake');
+  }
+
+  function submit(){
+    if(S.phase!=='ask') return;
+    var v=C.parseAns(S.ans);
+    if(!v){ flashInvalid(); return; }
+    var q=cur();
+    var ok=C.same(v,q.ans);
+    S.phase='fb';
+    S.answered++;
+    if(ok) S.ok++;
+    else S.wrong.push(q);
+    if(S.retry){
+      if(ok) clearWrong(q.typeKey);
+      else saveWrong(q);
+    } else if(!ok){
+      saveWrong(q);
+    }
+    showFb(ok,q);
+    updateBar();
+    if(ok){
+      setTimeout(function(){ if(S.phase==='fb') next(); }, 820);
+    } else if(S.mode==='five' && !S.retry){
+      setTimeout(function(){ if(S.phase==='fb') next(); }, 3400);
+    }
+  }
+
+  var PEN_CHECK='<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 L9.6 18 L19.5 5.6"/></svg>';
+  var PEN_CROSS='<svg class="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18"/><path d="M18 6 L6 18"/></svg>';
+
+  function plainStep(h){
+    return String(h)
+      .replace(/<span class="fr"><span class="a">(-?\d+)<\/span><span class="b">(-?\d+)<\/span><\/span>/g, '$1/$2')
+      .replace(/<span class="n">([^<]*)<\/span>/g, '$1');
+  }
+
+  function showFb(ok,q){
+    var fb=$('fb');
+    fb.hidden=false;
+    fb.className='fb '+(ok?'ok':'no');
+    var html='';
+    if(ok){
+      var note = S.retry ? '<div class="fb-note">오답 노트에서 지웠어요.</div>' : '';
+      html='<div class="fb-head">'+PEN_CHECK+'<span>정답</span></div>'+note;
+      $('next-btn').hidden=true;
+    } else {
+      $('scr-sprint').classList.add('is-fb');
+      $('pad').hidden=true;
+      document.querySelector('.sprint-side').hidden=true;
+      var steps='';
+      if(q.steps && q.steps.length){
+        steps='<ol class="steps">';
+        for(var i=0;i<q.steps.length;i++) steps+='<li>'+plainStep(q.steps[i])+'</li>';
+        steps+='</ol>';
+      }
+      html='<div class="fb-head">'+PEN_CROSS+'<span>아쉬워요</span>'
+        + '<span class="ans"><em>정답</em>'+plainStep(q.ansH)+(q.unit||'')+'</span></div>'+steps;
+      $('next-btn').hidden=false;
+      $('next-btn').textContent = (S.idx+1>=S.list.length && S.mode!=='five') ? '결과 보기' : '다음 문제';
+    }
+    fb.innerHTML=html;
+  }
+
+  function next(){
+    if(S.phase==='done') return;
+    S.phase='ask'; S.ans=''; S.idx++;
+    if(S.mode==='five' && !S.retry){
+      while(S.list.length - S.idx < 3) S.list.push(C.genFor(S.topic));
+      renderQ();
+      return;
+    }
+    if(S.idx>=S.list.length) return finish();
+    renderQ();
+  }
+
+  function startTimer(){
+    stopTimer();
+    paintTimer(S.mode==='five'&&!S.retry ? 300000 : 0);
+    S.timer=setInterval(function(){
+      var el=Date.now()-S.t0;
+      if(S.mode==='five' && !S.retry){
+        var rem=Math.max(0,300000-el);
+        paintTimer(rem);
+        if(rem<=0){ stopTimer(); finish(true); }
+      } else {
+        paintTimer(el);
+        if(S.mode!=='five') updateBar();
+      }
+    },200);
+  }
+  function stopTimer(){ if(S.timer){ clearInterval(S.timer); S.timer=null; } }
+  function paintTimer(ms){
+    var t=$('timer');
+    $('timer-text').textContent=mmss(ms);
+    t.classList.toggle('warn', (S.mode==='five'&&!S.retry&&ms<=60000));
+  }
+
+  function finish(timeUp){
+    if(S.phase==='done') return;
+    S.phase='done';
+    stopTimer();
+    var ms = (S.mode==='five' && !S.retry) ? Math.min(300000, Date.now()-S.t0) : (Date.now()-S.t0);
+    var res={mode:S.retry?'retry':S.mode, topic:S.topic, n:S.answered, ok:S.ok, ms:ms, wrong:S.wrong.slice(), timeUp:!!timeUp};
+    if(S.answered>0) saveResult(res);
+    renderResult(res);
+    show('result');
+  }
+
+  function saveResult(res){
+    if(res.mode!=='retry'){
+      var dk=dateKey();
+      var d=dayRec(dk)||{date:dk, sets:0, ans:0, ok:0, bestMs:0};
+      d.sets++; d.ans+=res.n; d.ok+=res.ok;
+      if(res.mode==='ten' && res.n>=10 && res.ok>=9 && res.ms>=5000 && (!d.bestMs || res.ms<d.bestMs)) d.bestMs=res.ms;
+      lsSet('ms.day.'+dk, JSON.stringify(d));
+    }
+    var ts=Date.now();
+    lsSet('ms.spr.'+ts, JSON.stringify({ts:ts, mode:res.mode, topic:res.topic, n:res.n, ok:res.ok, ms:res.ms}));
+    trimSprints();
+  }
+
+  function renderResult(res){
+    var acc = res.n? Math.round(res.ok/res.n*100) : 0;
+    $('res-kicker').textContent = res.mode==='retry' ? '오답 복습 완료' : (res.mode==='five' ? '5분 스피드 완료' : '오늘의 연산 완료');
+    $('res-ok').textContent=String(res.ok);
+    $('res-of').textContent = res.mode==='five' ? '/ '+res.n+'문제' : '/ '+res.n;
+    $('res-acc').textContent=acc+'%';
+    $('res-time').textContent=mmss(res.ms);
+    $('res-per').textContent = res.n? (res.ms/res.n/1000).toFixed(1)+'초' : '—';
+
+    var note;
+    if(res.n===0) note='아직 푼 문제가 없어요.';
+    else if(acc===100) note='완벽해요. 오늘은 여기까지.';
+    else if(acc>=80) note='좋아요. 틀린 문제만 다시 보면 끝이에요.';
+    else if(acc>=60) note='한 번 더 풀면 훨씬 나아질 거예요.';
+    else note='오답 노트부터 다시 풀어 봐요.';
+    if(res.mode==='retry' && res.n>0) note = res.ok+'개를 오답 노트에서 지웠어요.';
+    if(res.timeUp) note = '시간이 다 됐어요. '+note;
+    $('res-note').textContent=note;
+
+    var groups={}, order=[];
+    for(var i=0;i<res.wrong.length;i++){
+      var tid=res.wrong[i].topicId;
+      if(!groups[tid]){ groups[tid]=0; order.push(tid); }
+      groups[tid]++;
+    }
+    if(order.length){
+      var parts=[];
+      for(var j=0;j<order.length;j++) parts.push((TOPIC_LABEL[order[j]]||order[j])+' '+groups[order[j]]);
+      $('res-miss').textContent='틀린 유형 · '+parts.join(' · ');
+    } else {
+      $('res-miss').textContent = res.n? '틀린 문제가 없어요.' : '';
+    }
+
+    var pool=wrongList();
+    var rb=$('res-retry');
+    if(pool.length){
+      rb.hidden=false;
+      $('res-retry-label').textContent='오답만 다시 풀기';
+      $('res-retry-sub').textContent='오답 노트 '+pool.length+'개';
+    } else {
+      rb.hidden=true;
+    }
+  }
+
+  /* ---------- quit ---------- */
+  function showQuit(){ $('quit-sheet').hidden=false; }
+  function hideQuit(){ $('quit-sheet').hidden=true; }
+
+  /* ---------- events ---------- */
+  loadPrefs();
+  buildChips();
+  renderHome();
+  paintChoices();
+  show('home');
+  window.__mathHome = function(){ renderHome(); paintChoices(); };
+
+  $('fmt-seg').addEventListener('click', function(e){
+    var b=e.target.closest('.seg-btn');
+    if(!b) return;
+    S.fmt=b.getAttribute('data-fmt');
+    S.mode=S.fmt;
+    savePrefs();
+    paintChoices();
+  });
+
+  $('topic-chips').addEventListener('click', function(e){
+    var b=e.target.closest('.chip');
+    if(!b) return;
+    S.topic=b.getAttribute('data-topic');
+    savePrefs();
+    paintChoices();
+  });
+
+  $('start-btn').addEventListener('click', function(){
+    start(S.fmt, S.topic);
+  });
+
+  $('pad').addEventListener('click', function(e){
+    var b=e.target.closest('.key');
+    if(!b) return;
+    press(b.getAttribute('data-k'));
+  });
+
+  $('next-btn').addEventListener('click', function(){ next(); });
+
+  $('quit-btn').addEventListener('click', function(){
+    if(S.phase==='done') return;
+    S.timerWasRunning=!!S.timer;
+    if(S.timer){ S.pauseAt=Date.now(); clearInterval(S.timer); S.timer=null; }
+    $('timer').classList.add('paused');
+    showQuit();
+  });
+  $('quit-continue').addEventListener('click', function(){
+    hideQuit();
+    $('timer').classList.remove('paused');
+    if(S.pauseAt){ S.t0 += (Date.now()-S.pauseAt); S.pauseAt=0; }   /* the pause does not count */
+    if(S.timerWasRunning){ startTimer(); }
+  });
+  $('quit-confirm').addEventListener('click', function(){
+    hideQuit();
+    stopTimer();
+    S.phase='done';
+    $('timer').classList.remove('warn');
+    $('timer').classList.remove('paused');
+    renderHome();
+    show('home');
+  });
+
+  $('wn-go').addEventListener('click', function(){
+    var pool=wrongList();
+    if(!pool.length) return;
+    start('ten', S.topic, pool);
+  });
+
+  $('res-again').addEventListener('click', function(){
+    start(S.fmt==='five'?'five':'ten', S.topic);
+  });
+  $('res-home').addEventListener('click', function(){
+    renderHome();
+    show('home');
+  });
+  $('res-retry').addEventListener('click', function(){
+    var pool=wrongList();
+    if(!pool.length){ renderHome(); show('home'); return; }
+    start('ten', S.topic, pool);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if($('scr-sprint').hidden) return;
+    var k=e.key;
+    if(k==='Enter'){ if(S.phase==='fb'){ next(); } else { press('ok'); } e.preventDefault(); return; }
+    if(k==='Backspace'){ press('back'); e.preventDefault(); return; }
+    if(/^[0-9]$/.test(k)){ press(k); e.preventDefault(); return; }
+    if(k==='-'){ press('-'); e.preventDefault(); return; }
+    if(k==='.'){ press('.'); e.preventDefault(); return; }
+    if(k==='/'){ press('/'); e.preventDefault(); return; }
+  });
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var tabs = document.querySelectorAll(".tab");
+  var panes = { kr: document.getElementById("pane-kr"), math: document.getElementById("pane-math") };
+
+  function setTab(name, remember){
+    if(!panes[name]) name = "kr";
+    for(var i = 0; i < tabs.length; i++){
+      var on = tabs[i].getAttribute("data-tab") === name;
+      tabs[i].classList.toggle("is-on", on);
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+      tabs[i].tabIndex = on ? 0 : -1;
+    }
+    panes.kr.hidden = (name !== "kr");
+    panes.math.hidden = (name !== "math");
+    document.body.setAttribute("data-tab", name);
+    if(remember){ try { sessionStorage.setItem("om.tab", name); } catch(e){} }
+    if(!document.body.classList.contains("drill")){
+      try { window.scrollTo(0, 0); } catch(e){}
+    }
+    if(name === "math" && window.__mathHome) window.__mathHome();
+  }
+
+  for(var i = 0; i < tabs.length; i++){
+    (function(b){
+      b.addEventListener("click", function(){ setTab(b.getAttribute("data-tab"), true); });
+      b.addEventListener("keydown", function(e){
+        if(e && (e.key === "ArrowRight" || e.key === "ArrowLeft")){
+          var other = b.getAttribute("data-tab") === "kr" ? "math" : "kr";
+          setTab(other, true);
+          var t = document.querySelector('.tab[data-tab="' + other + '"]');
+          if(t) t.focus();
+          e.preventDefault();
+        }
+      });
+    })(tabs[i]);
+  }
+
+  var start = "kr";
+  try { var saved = sessionStorage.getItem("om.tab"); if(saved === "kr" || saved === "math") start = saved; } catch(e){}
+  setTab(start, false);
+
+  var d = new Date();
+  var dow = ["일","월","화","수","목","금","토"];
+  var sd = document.getElementById("shell-date");
+  if(sd) sd.textContent = d.getFullYear() + "년 " + (d.getMonth()+1) + "월 " + d.getDate() + "일 " + dow[d.getDay()] + "요일";
+})();
+</script>
+</body>
+</html>

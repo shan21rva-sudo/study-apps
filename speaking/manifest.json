@@ -1,0 +1,27 @@
+{
+  "name": "영어 스피킹 연습 노트",
+  "short_name": "스피킹",
+  "id": "/study-apps/speaking/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAFAFA",
+  "theme_color": "#FAFAFA",
+  "lang": "ko",
+  "description": "연습 기록 · 표현 노트",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

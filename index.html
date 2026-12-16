@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{#101114}" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="공부 앱">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<title>공부 앱</title>
+<style>
+  :root{
+    --bg:#FAFAFA; --fg:#18181B; --sub:#71717A; --line:#E4E4E7;
+    --card:#FFFFFF; --accent:#2F7D5B; --accent-soft:#EDF4F0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101114; --fg:#F4F4F5; --sub:#9A9AA2; --line:#26272C;
+      --card:#16181D; --accent:#8FCFAF; --accent-soft:#1B2A24;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 40px);
+  }
+  .wrap{max-width:560px; margin:0 auto;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--sub); margin:0 0 10px;
+  }
+  h1{font-size:30px; line-height:1.2; letter-spacing:-.03em; font-weight:700; margin:0 0 10px;}
+  .lede{font-size:15px; line-height:1.55; color:var(--sub); margin:0;}
+  ul.apps{list-style:none; margin:0; padding:0; border-top:1px solid var(--line);}
+  ul.apps li{border-bottom:1px solid var(--line);}
+  ul.apps a{
+    display:flex; align-items:center; gap:14px;
+    padding:16px 4px; min-height:64px;
+    color:inherit; text-decoration:none;
+  }
+  ul.apps a:active{background:var(--accent-soft);}
+  .glyph{
+    flex:0 0 40px; height:40px; border-radius:10px;
+    background:#18181B; color:#FAFAFA;
+    display:grid; place-items:center;
+    font-size:17px; font-weight:600; letter-spacing:-.02em;
+  }
+  @media (prefers-color-scheme: dark){ .glyph{background:#F4F4F5; color:#18181B;} }
+  .meta{min-width:0; flex:1;}
+  .meta .name{display:block; font-size:16px; font-weight:600; letter-spacing:-.01em; margin:0 0 3px;}
+  .meta .blurb{display:block; font-size:13px; color:var(--sub); margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .chev{color:var(--sub); font-size:18px; flex:0 0 auto;}
+  section.howto{margin-top:34px;}
+  h2{font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--sub); font-weight:600; margin:0 0 12px;}
+  details{border:1px solid var(--line); border-radius:12px; background:var(--card); margin-bottom:10px;}
+  details summary{
+    list-style:none; cursor:pointer; padding:15px 16px; min-height:48px;
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:15px; font-weight:600;
+  }
+  details summary::-webkit-details-marker{display:none;}
+  details summary .tag{font-size:12px; font-weight:500; color:var(--sub);}
+  details .body{padding:0 16px 16px; font-size:14px; line-height:1.65; color:var(--sub);}
+  details .body b{color:var(--fg); font-weight:600;}
+  details .body ol{margin:0; padding-left:18px;}
+  details .body li{margin:6px 0;}
+  footer{margin-top:32px; font-size:12px; line-height:1.7; color:var(--sub);}
+  .note{
+    margin-top:22px; padding:14px 16px; border-radius:12px;
+    background:var(--accent-soft); color:var(--fg); font-size:13px; line-height:1.6;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    ul.apps a{transition:background .15s ease;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Study apps</p>
+    <h1>공부 앱</h1>
+    <p class="lede">매일 쓰는 학습 앱 다섯 개. 홈 화면에 추가하면 앱처럼 열려요.</p>
+  </header>
+
+  <ul class="apps">
+    <li><a href="vocab/"><span class="glyph">단</span><span class="meta"><span class="name">단어</span><span class="blurb">Oxford 3000 단어 · 톡톡 게임 · 다마고치</span></span><span class="chev">›</span></a></li>
+    <li><a href="schedule/"><span class="glyph">스</span><span class="meta"><span class="name">스케줄</span><span class="blurb">하루 루틴 시간표 · 공부 진도 · 알림</span></span><span class="chev">›</span></a></li>
+    <li><a href="korean-math/"><span class="glyph">국</span><span class="meta"><span class="name">오늘의 국어·수학</span><span class="blurb">국어 1지문 · 수학 5분 연산</span></span><span class="chev">›</span></a></li>
+    <li><a href="speaking/"><span class="glyph">영</span><span class="meta"><span class="name">영어 스피킹 연습 노트</span><span class="blurb">연습 기록 · 표현 노트</span></span><span class="chev">›</span></a></li>
+    <li><a href="jiho-vocab/"><span class="glyph">지</span><span class="meta"><span class="name">지호 단어장</span><span class="blurb">학생용 단어 학습 · 복습</span></span><span class="chev">›</span></a></li>
+  </ul>
+
+  <section class="howto">
+    <h2>홈 화면에 추가</h2>
+    <details>
+      <summary>아이폰 · 아이패드 <span class="tag">Safari</span></summary>
+      <div class="body">
+        <ol>
+          <li><b>사파리</b>로 이 페이지나 앱을 연다. (크롬에서는 홈 화면 추가가 안 돼요)</li>
+          <li>아래쪽 <b>공유</b> 버튼을 누른다.</li>
+          <li>목록에서 <b>홈 화면에 추가</b>를 고르고 <b>추가</b>.</li>
+        </ol>
+      </div>
+    </details>
+    <details>
+      <summary>안드로이드 <span class="tag">Chrome</span></summary>
+      <div class="body">
+        <ol>
+          <li><b>크롬</b>으로 연다.</li>
+          <li>오른쪽 위 <b>⋮</b> 메뉴를 누른다.</li>
+          <li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 고른다.</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <div class="note">기록은 각 앱의 브라우저 저장 공간에 남아요. 같은 휴대폰, 같은 브라우저에서 열면 이어지고, 다른 기기와는 따로 쌓입니다.</div>
+
+  <footer>
+    GitHub Pages로 열린 개인 학습용 페이지예요. 링크를 아는 사람은 누구나 볼 수 있습니다.
+  </footer>
+</div>
+</body>
+</html>
