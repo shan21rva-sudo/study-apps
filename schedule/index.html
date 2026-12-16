@@ -5364,5 +5364,40 @@ document.getElementById("tabbar").addEventListener("click", function(e){
 })();
 </script>
 
+<script>
+(function(){
+  var t = null;
+  function toast(msg){
+    if(!t){
+      t = document.createElement('div');
+      t.setAttribute('role','status');
+      t.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);'
+        + 'max-width:88vw;padding:11px 15px;border-radius:11px;background:rgba(24,24,27,.94);color:#FAFAFA;'
+        + 'font:500 13px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;'
+        + 'text-align:center;z-index:2147483647;pointer-events:none;opacity:0;transition:opacity .18s ease;';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    requestAnimationFrame(function(){ t.style.opacity = '1'; });
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.style.opacity = '0'; }, 2600);
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href^="prompt:"]');
+    if(!a) return;
+    e.preventDefault();
+    var text = a.getAttribute('href').slice(7);
+    try {
+      navigator.clipboard.writeText(text).then(function(){
+        toast('질문 문장을 복사했어요. 피클 앱 채팅에 붙여넣으면 이어서 도와드려요.');
+      }, function(){
+        toast('이 버튼은 피클 앱 안에서만 동작해요.');
+      });
+    } catch (err) {
+      toast('이 버튼은 피클 앱 안에서만 동작해요.');
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
